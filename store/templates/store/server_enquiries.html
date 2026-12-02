@@ -1,0 +1,49 @@
+{% extends "store/server_base.html" %}
+
+{% block title %}Customer Enquiries | Vastram Backend{% endblock %}
+{% block server_title %}Customer Enquiries{% endblock %}
+
+{% block server_content %}
+<div class="srv-panel">
+    <table class="srv-table">
+        <thead>
+            <tr>
+                <th>Customer</th>
+                <th>Subject &amp; Message</th>
+                <th>Status &amp; Notes</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for msg in enquiries %}
+                <tr>
+                    <td>
+                        <strong>{{ msg.name }}</strong><br>
+                        <small>{{ msg.email }}</small>
+                        {% if msg.phone %}<br><small>{{ msg.phone }}</small>{% endif %}
+                        <br><small>{{ msg.created_at|date:"d M Y, H:i" }}</small>
+                    </td>
+                    <td>
+                        <strong>{{ msg.subject|default:"Inquiry" }}</strong>
+                        <p style="margin-top:4px;">{{ msg.message }}</p>
+                    </td>
+                    <td>
+                        <form method="post" style="display:flex; flex-direction:column; gap:6px; min-width:220px;">
+                            {% csrf_token %}
+                            <input type="hidden" name="message_id" value="{{ msg.id }}">
+                            <select name="status" class="srv-select">
+                                {% for val, label in status_choices %}
+                                    <option value="{{ val }}" {% if msg.status == val %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                            <input type="text" name="admin_note" value="{{ msg.admin_note }}" placeholder="Internal note" class="srv-input">
+                            <button type="submit" class="srv-btn">Update</button>
+                        </form>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="3">No customer enquiries yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

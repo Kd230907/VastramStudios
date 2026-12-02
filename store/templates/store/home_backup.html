@@ -1,0 +1,256 @@
+{% extends "store/base.html" %}
+
+{% load static %}
+
+{% block title %}
+VastramStudios | Contemporary Fashion
+{% endblock %}
+
+
+{% block content %}
+
+<!-- =====================================================
+     VASTRAM FASHION HERO
+===================================================== -->
+
+<section class="vastram-fashion-hero">
+
+    <!-- Fashion Background -->
+    <img
+        src="{% static 'store\images\logo3.png' %}"
+        alt="Vastram Studios Fashion"
+        class="fashion-hero-bg"
+    >
+
+
+    <!-- Soft Luxury Overlay -->
+    <div class="fashion-hero-overlay"></div>
+
+    <!-- Explore Button -->
+    <div class="hero-action">
+
+        <a href="{% url 'collections' %}" class="hero-shop-btn">
+            Explore Collection
+        </a>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     CATEGORIES
+===================================================== -->
+
+<section class="section section-ivory">
+
+    <div class="section-heading">
+
+        <p class="eyebrow">
+            Discover Vastram
+        </p>
+
+        <h2>
+            Explore Our <em>Collections</em>
+        </h2>
+
+    </div>
+
+
+    <div class="category-grid">
+
+        {% for category in categories %}
+
+        <a
+            href="{% url 'collections' %}?category={{ category.slug }}"
+            class="category-card"
+        >
+
+            {% if category.image %}
+
+                <img
+                    src="{{ category.image }}"
+                    alt="{{ category.name }}"
+                >
+
+            {% else %}
+
+                <div class="category-placeholder">
+                    {{ category.name }}
+                </div>
+
+            {% endif %}
+
+
+            <div class="category-content">
+
+                <p>Vastram Collection</p>
+
+                <h3>
+                    {{ category.name }}
+                </h3>
+
+                <span>
+                    Explore
+                </span>
+
+            </div>
+
+        </a>
+
+        {% empty %}
+
+            <div class="no-products">
+                <h3>Collections Coming Soon</h3>
+                <p>
+                    Beautiful Vastram collections are on their way.
+                </p>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     FEATURED PRODUCTS
+===================================================== -->
+
+<section class="section section-cream">
+
+    <div class="section-heading">
+
+        <p class="eyebrow">
+            Vastram Edit
+        </p>
+
+        <h2>
+            Featured <em>Pieces</em>
+        </h2>
+
+    </div>
+
+
+    <div class="product-grid">
+
+        {% for product in products|slice:":8" %}
+
+        <article class="collection-product">
+
+            <div class="collection-product-image">
+
+                {% if product.is_new %}
+
+                    <span class="product-badge">
+                        NEW
+                    </span>
+
+                {% elif product.is_bestseller %}
+
+                    <span class="product-badge">
+                        BESTSELLER
+                    </span>
+
+                {% endif %}
+
+
+                {% if product.image %}
+
+                    <img
+                        src="{{ product.image }}"
+                        alt="{{ product.name }}"
+                    >
+
+                {% else %}
+
+                    <div class="product-placeholder">
+                        Vastram
+                    </div>
+
+                {% endif %}
+
+
+                <button
+                    type="button"
+                    class="product-wishlist"
+                    aria-label="Add to wishlist"
+                >
+                    ♡
+                </button>
+
+            </div>
+
+
+            <div class="collection-product-info">
+
+                <div>
+
+                    <h3>
+                        {{ product.name }}
+                    </h3>
+
+                    <p>
+                        {{ product.category.name }}
+                    </p>
+
+                </div>
+
+
+                <div class="product-price">
+
+                    {% if product.discount_price %}
+
+                        <strong>
+                            ₹{{ product.discount_price }}
+                        </strong>
+
+                        <span class="old-price">
+                            ₹{{ product.price }}
+                        </span>
+
+                    {% else %}
+
+                        <strong>
+                            ₹{{ product.price }}
+                        </strong>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <button
+                type="button"
+                class="collection-cart"
+            >
+                Add to Bag
+            </button>
+
+        </article>
+
+        {% empty %}
+
+            <div class="no-products">
+
+                <h3>
+                    No Products Yet
+                </h3>
+
+                <p>
+                    Add products from the Django admin panel.
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+{% endblock %}

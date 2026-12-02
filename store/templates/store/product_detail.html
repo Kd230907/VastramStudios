@@ -1,0 +1,1884 @@
+{% extends "store/base.html" %}
+{% load static %}
+
+{% block meta_description %}
+<meta name="description" content="{{ share_meta_description }}">
+{% endblock %}
+
+{% block title %}
+{{ product.name }} | VastramStudios
+{% endblock %}
+
+{% block extra_head %}
+<link rel="canonical" href="{{ canonical_url }}">
+
+<!-- Open Graph Metadata for Social Link Previews -->
+<meta property="og:site_name" content="VastramStudios">
+<meta property="og:type" content="product">
+<meta property="og:title" content="{{ product.name }} | VastramStudios">
+<meta property="og:description" content="{{ share_meta_description }}">
+<meta property="og:url" content="{{ canonical_url }}">
+<meta property="og:image" content="{{ share_image_url }}">
+<meta property="og:image:alt" content="{{ product.name }}">
+<meta property="product:price:amount" content="{{ selling_price }}">
+<meta property="product:price:currency" content="INR">
+<meta property="product:availability" content="{% if product.stock > 0 %}in stock{% else %}out of stock{% endif %}">
+
+<!-- Twitter / X Card Metadata -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ product.name }} | VastramStudios">
+<meta name="twitter:description" content="{{ share_meta_description }}">
+<meta name="twitter:image" content="{{ share_image_url }}">
+<meta name="twitter:image:alt" content="{{ product.name }}">
+{% endblock %}
+
+{% block content %}
+
+<section class="product-detail-page">
+
+    <div class="product-detail-container">
+
+        <!-- =====================================================
+             IMAGE GALLERY
+        ====================================================== -->
+
+        <div class="product-gallery">
+
+            <div class="product-main-image">
+
+                <img
+                    id="mainProductImage"
+                    src="{{ product.image }}"
+                    alt="{{ product.name }}"
+                >
+
+            </div>
+
+
+            <!-- THUMBNAILS -->
+
+            <div class="product-thumbnails">
+
+                <!-- MAIN IMAGE -->
+
+                <button
+                    type="button"
+                    class="product-thumbnail active"
+                    onclick="changeProductImage('{{ product.image }}', this)"
+                >
+
+                    <img
+                        src="{{ product.image }}"
+                        alt="{{ product.name }}"
+                    >
+
+                </button>
+
+
+                <!-- SECOND IMAGE -->
+
+                {% if product.image_2 %}
+
+                <button
+                    type="button"
+                    class="product-thumbnail"
+                    onclick="changeProductImage('{{ product.image_2 }}', this)"
+                >
+
+                    <img
+                        src="{{ product.image_2 }}"
+                        alt="{{ product.name }}"
+                    >
+
+                </button>
+
+                {% endif %}
+
+
+                <!-- THIRD IMAGE -->
+
+                {% if product.image_3 %}
+
+                <button
+                    type="button"
+                    class="product-thumbnail"
+                    onclick="changeProductImage('{{ product.image_3 }}', this)"
+                >
+
+                    <img
+                        src="{{ product.image_3 }}"
+                        alt="{{ product.name }}"
+                    >
+
+                </button>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <!-- =====================================================
+             PRODUCT INFORMATION
+        ====================================================== -->
+
+        <div class="product-information">
+
+
+            <!-- CATEGORY -->
+
+            <p class="product-detail-category">
+
+                {{ product.category.name }}
+
+            </p>
+
+
+            <!-- PRODUCT NAME -->
+
+            <h1>
+
+                {{ product.name }}
+
+            </h1>
+
+
+            <!-- =================================================
+                 PRICE
+            ================================================== -->
+
+            <div class="product-detail-price">
+
+                {% if product.discount_price %}
+
+                    <span class="detail-sale-price">
+
+                        ₹{{ product.discount_price|floatformat:0 }}
+
+                    </span>
+
+
+                    <span class="detail-original-price">
+
+                        ₹{{ product.price|floatformat:0 }}
+
+                    </span>
+
+
+                    <span class="detail-discount">
+
+                        SALE
+
+                    </span>
+
+                {% else %}
+
+                    <span class="detail-sale-price">
+
+                        ₹{{ product.price|floatformat:0 }}
+
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+            {% if avg_rating %}
+                <div class="vastram-detail-rating-pill" style="display:inline-flex; align-items:center; gap:6px; margin: 4px 0 14px; padding: 4px 10px; background:#faf6ef; border:1px solid #E6D5C3; border-radius:2px;">
+                    <span style="color:#B06A47; font-size:13px;">★</span>
+                    <strong style="font-size:12px; color:#2E1A11;">{{ avg_rating }}</strong>
+                    <span style="font-size:11px; color:#7A5E4E;">({{ reviews_count }} review{{ reviews_count|pluralize }})</span>
+                    <a href="#customerReviews" style="font-size:10px; letter-spacing:1px; text-transform:uppercase; color:#B06A47; text-decoration:underline; margin-left:4px;">Read Reviews</a>
+                </div>
+            {% endif %}
+
+
+            <!-- =================================================
+                 STOCK
+            ================================================== -->
+
+            <div class="product-stock">
+
+                {% if product.stock > 0 %}
+
+                    <span class="stock-dot"></span>
+
+                    <span>
+
+                        In Stock
+
+                    </span>
+
+
+                    {% if product.stock <= 5 %}
+
+                        <small>
+
+                            Only {{ product.stock }} left
+
+                        </small>
+
+                    {% endif %}
+
+                {% else %}
+
+                    <span class="out-of-stock">
+
+                        Out of Stock
+
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- =================================================
+                 DESCRIPTION
+            ================================================== -->
+
+            <div class="product-detail-description">
+
+                <h3>
+
+                    DESCRIPTION
+
+                </h3>
+
+
+                <p>
+
+                    {{ product.description }}
+
+                </p>
+
+            </div>
+
+
+            <!-- =================================================
+                 SIZE OPTIONS
+            ================================================== -->
+
+            {% if sizes %}
+
+            <div class="product-option">
+
+                <div class="option-heading" style="display:flex; justify-content:space-between; align-items:center;">
+                    <span>
+                        SELECT SIZE
+                    </span>
+                    <button type="button" onclick="openSizeGuideModal()" style="background:none; border:none; color:#B06A47; font-size:11px; letter-spacing:1px; cursor:pointer; text-transform:uppercase; text-decoration:underline; font-weight:600; padding:0;">
+                        📐 Size Guide
+                    </button>
+                </div>
+
+
+                <div class="size-options">
+
+                    {% for size in sizes %}
+
+                    <button
+                        type="button"
+                        class="size-button"
+                        onclick="selectSize(this)"
+                    >
+
+                        {{ size }}
+
+                    </button>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+            {% endif %}
+
+
+            <!-- =================================================
+                 COLOR OPTIONS
+            ================================================== -->
+
+            {% if colors %}
+
+            <div class="product-option">
+
+                <div class="option-heading">
+
+                    <span>
+
+                        SELECT COLOR
+
+                    </span>
+
+                </div>
+
+
+                <div class="color-options">
+
+                    {% for color in colors %}
+
+                    <button
+                        type="button"
+                        class="color-button"
+                        onclick="selectColor(this)"
+                    >
+
+                        {{ color }}
+
+                    </button>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+            {% endif %}
+
+
+            <!-- =================================================
+                 QUANTITY
+            ================================================== -->
+
+            <div class="quantity-section">
+
+                <span class="quantity-label">
+
+                    QUANTITY
+
+                </span>
+
+
+                <div class="quantity-selector">
+
+                    <button
+                        type="button"
+                        onclick="decreaseQuantity()"
+                        aria-label="Decrease quantity"
+                    >
+
+                        −
+
+                    </button>
+
+
+                    <input
+                        type="number"
+                        id="quantity"
+                        value="1"
+                        min="1"
+                        max="{{ product.stock }}"
+                        readonly
+                    >
+
+
+                    <button
+                        type="button"
+                        onclick="increaseQuantity()"
+                        aria-label="Increase quantity"
+                    >
+
+                        +
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 ACTION BUTTONS
+            ================================================== -->
+
+            <div class="product-actions">
+
+                {% if product.stock > 0 %}
+
+                <!-- =============================================
+                     ADD TO CART FORM
+                ============================================== -->
+
+                <form
+                    method="POST"
+                    action="{% url 'add_to_cart' product.id %}"
+                    class="add-to-cart-form"
+                >
+
+                    {% csrf_token %}
+
+
+                    <!--
+                        Quantity from the quantity selector
+                        will be copied here using JavaScript.
+                    -->
+
+                    <input
+                        type="hidden"
+                        name="quantity"
+                        id="cartQuantity"
+                        value="1"
+                    >
+                    <input
+                        type="hidden"
+                        name="size"
+                        id="cartSize"
+                        value="{{ sizes.0|default:'' }}"
+                    >
+                    <input
+                        type="hidden"
+                        name="color"
+                        id="cartColor"
+                        value="{{ colors.0|default:'' }}"
+                    >
+
+
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <button
+                            type="submit"
+                            class="add-to-bag-detail"
+                            style="flex:1; min-width:160px;"
+                        >
+
+                            ADD TO BAG
+
+                        </button>
+
+                        <button
+                            type="submit"
+                            name="buy_now"
+                            value="1"
+                            class="add-to-bag-detail"
+                            style="flex:1; min-width:140px; background:#B06A47; border-color:#B06A47;"
+                        >
+
+                            BUY NOW
+
+                        </button>
+                    </div>
+
+                </form>
+
+
+                {% else %}
+
+                <button
+                    type="button"
+                    class="add-to-bag-detail disabled"
+                    disabled
+                >
+
+                    OUT OF STOCK
+
+                </button>
+
+                {% endif %}
+
+
+                <!-- =============================================
+                     WISHLIST
+                ============================================== -->
+
+                <button
+                    type="button"
+                    class="wishlist-detail {% if product.id in wishlist_product_ids %}wishlist-active{% endif %}"
+                    aria-label="Add to wishlist"
+                    data-product-id="{{ product.id }}"
+                    onclick="toggleWishlist(this, this.dataset.productId)"
+                    title="Save to Wishlist"
+                >
+                    {% if product.id in wishlist_product_ids %}♥{% else %}♡{% endif %}
+                </button>
+
+                <button
+                    type="button"
+                    id="productShareTriggerBtn"
+                    class="wishlist-detail vastram-share-trigger-btn"
+                    aria-label="Share this piece"
+                    aria-expanded="false"
+                    aria-controls="vastramSharePanel"
+                    title="Share this piece"
+                    onclick="toggleSharePanel()"
+                >
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="18" cy="5" r="3"></circle>
+                        <circle cx="6" cy="12" r="3"></circle>
+                        <circle cx="18" cy="19" r="3"></circle>
+                        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                    </svg>
+                    <span class="vastram-share-trigger-label">SHARE</span>
+                </button>
+
+            </div>
+
+            <!-- =================================================
+                 SOCIAL MEDIA PRODUCT SHARING PANEL
+            ================================================== -->
+            <div
+                id="vastramSharePanel"
+                class="vastram-share-panel"
+                role="region"
+                aria-label="Share {{ product.name }}"
+                data-share-title="{{ product.name }} | VastramStudios"
+                data-share-text="{{ share_text }}"
+                data-share-url="{{ canonical_url }}"
+                data-share-price="₹{{ selling_price_display }}"
+            >
+                <div class="vastram-share-panel-head">
+                    <div>
+                        <span class="vastram-share-kicker">SHARE THIS PIECE</span>
+                        <p class="vastram-share-sub">{{ product.name }} · ₹{{ selling_price_display }}</p>
+                    </div>
+                    <button
+                        type="button"
+                        class="vastram-share-panel-close"
+                        aria-label="Collapse sharing options"
+                        onclick="toggleSharePanel(false)"
+                    >×</button>
+                </div>
+
+                <div class="vastram-share-grid" role="group" aria-label="Social sharing channels">
+                    <!-- Native Mobile Share API (auto-enabled on supported browsers) -->
+                    <button
+                        type="button"
+                        id="nativeShareBtn"
+                        class="vastram-share-btn vastram-share-native"
+                        onclick="triggerNativeShare()"
+                        aria-label="Share via Device"
+                        title="Share via Device"
+                        style="display:none;"
+                    >
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+                            <polyline points="16 6 12 2 8 6"></polyline>
+                            <line x1="12" y1="2" x2="12" y2="15"></line>
+                        </svg>
+                    </button>
+
+                    <!-- WhatsApp -->
+                    <a
+                        href="{{ share_links.whatsapp }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="vastram-share-btn vastram-share-whatsapp"
+                        data-platform="whatsapp"
+                        aria-label="Share on WhatsApp"
+                        title="WhatsApp"
+                    >
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+                            <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 14.02c-.24.68-1.41 1.3-1.95 1.38-.5.07-1.13.1-1.82-.12-.42-.13-.96-.31-1.65-.61-2.91-1.26-4.81-4.19-4.96-4.38-.14-.19-1.18-1.57-1.18-3s.75-2.13 1.01-2.42c.27-.29.58-.36.77-.36.2 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.83 2.02.9 2.17.07.15.12.32.02.51-.1.19-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.19.73-.85.92-1.14.19-.29.39-.24.65-.15.27.1 1.69.8 1.98.94.29.15.48.22.55.34.07.12.07.7-.17 1.38z"></path>
+                        </svg>
+                    </a>
+
+                    <!-- Instagram (honest copy-link & caption workflow) -->
+                    <button
+                        type="button"
+                        class="vastram-share-btn vastram-share-instagram"
+                        data-platform="instagram"
+                        onclick="handleInstagramShare()"
+                        aria-label="Share on Instagram"
+                        title="Instagram"
+                    >
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle>
+                        </svg>
+                    </button>
+
+                    <!-- Facebook -->
+                    <a
+                        href="{{ share_links.facebook }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="vastram-share-btn vastram-share-facebook"
+                        data-platform="facebook"
+                        aria-label="Share on Facebook"
+                        title="Facebook"
+                    >
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+                            <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"></path>
+                        </svg>
+                    </a>
+
+                    <!-- Telegram -->
+                    <a
+                        href="{{ share_links.telegram }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="vastram-share-btn vastram-share-telegram"
+                        data-platform="telegram"
+                        aria-label="Share on Telegram"
+                        title="Telegram"
+                    >
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+                            <path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"></path>
+                        </svg>
+                    </a>
+
+                    <!-- Pinterest -->
+                    <a
+                        href="{{ share_links.pinterest }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="vastram-share-btn vastram-share-pinterest"
+                        data-platform="pinterest"
+                        aria-label="Pin on Pinterest"
+                        title="Pinterest"
+                    >
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+                            <path d="M12 2C6.48 2 2 6.48 2 12c0 4.24 2.65 7.86 6.39 9.29-.09-.78-.17-1.98.04-2.83.18-.77 1.18-5.01 1.18-5.01s-.3-.6-.3-1.49c0-1.4.81-2.44 1.82-2.44.86 0 1.27.64 1.27 1.41 0 .86-.55 2.15-.83 3.34-.24 1 .5 1.81 1.48 1.81 1.78 0 3.14-1.88 3.14-4.59 0-2.4-1.72-4.08-4.18-4.08-2.85 0-4.52 2.14-4.52 4.35 0 .86.33 1.79.75 2.29.08.1.09.19.07.29-.08.31-.25 1-.28 1.14-.04.19-.15.23-.34.14-1.25-.58-2.03-2.41-2.03-3.87 0-3.15 2.29-6.05 6.6-6.05 3.47 0 6.16 2.47 6.16 5.77 0 3.44-2.17 6.21-5.18 6.21-1.01 0-1.96-.53-2.29-1.15l-.62 2.38c-.23.87-.84 1.96-1.25 2.62.94.29 1.94.45 2.98.45 5.52 0 10-4.48 10-10S17.52 2 12 2z"></path>
+                        </svg>
+                    </a>
+
+                    <!-- X (Twitter) -->
+                    <a
+                        href="{{ share_links.x }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="vastram-share-btn vastram-share-x"
+                        data-platform="x"
+                        aria-label="Share on X"
+                        title="X (Twitter)"
+                    >
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path>
+                        </svg>
+                    </a>
+
+                    <!-- Copy Product Link -->
+                    <button
+                        type="button"
+                        id="copyProductLinkBtn"
+                        class="vastram-share-btn vastram-share-copy"
+                        data-platform="copy"
+                        onclick="copyProductShareLink()"
+                        aria-label="Copy product link"
+                        title="Copy Product Link"
+                    >
+                        <svg id="copyProductLinkIcon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                        <svg id="copyProductCheckIcon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Instagram Guided Sharing Box -->
+                <div id="instagramShareGuide" class="vastram-ig-guide" style="display:none;" role="status">
+                    <p>
+                        <strong>Instagram Sharing:</strong> Instagram does not allow direct automatic link posting from web browsers. Your product caption and canonical link have been copied — paste them into an Instagram Story Link Sticker, Bio, or Direct Message.
+                    </p>
+                    <div class="vastram-ig-guide-actions">
+                        <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" class="vastram-ig-open-link">
+                            Open Instagram →
+                        </a>
+                        <button type="button" class="vastram-ig-recopy-btn" onclick="handleInstagramShare()">
+                            Copy Caption &amp; Link Again
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Direct Canonical URL & Fallback Bar -->
+                <div class="vastram-share-url-row">
+                    <label for="shareCanonicalUrlInput" class="vastram-share-url-label">Product Link</label>
+                    <input
+                        type="text"
+                        id="shareCanonicalUrlInput"
+                        value="{{ canonical_url }}"
+                        readonly
+                        onclick="this.select()"
+                        aria-label="Canonical product URL"
+                    >
+                </div>
+            </div>
+
+            <!-- =================================================
+                 ESTIMATED DELIVERY PINCODE CHECKER
+            ================================================== -->
+            <div class="vastram-delivery-checker" style="margin:24px 0 28px; padding:18px 20px; background:#FBF5EE; border:1px solid #E6D5C3;">
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                    <span style="color:#B06A47; font-size:15px;">📦</span>
+                    <strong style="font-size:11px; letter-spacing:1.5px; text-transform:uppercase; color:#2E1A11;">
+                        Estimated Delivery &amp; Atelier Dispatch
+                    </strong>
+                </div>
+                <div style="display:flex; gap:8px; max-width:380px;">
+                    <input
+                        type="text"
+                        id="deliveryPincodeInput"
+                        maxlength="6"
+                        pattern="[0-9]{6}"
+                        placeholder="Enter 6-digit PIN code"
+                        style="flex:1; padding:9px 12px; border:1px solid #DFCBB6; background:#FFFDF9; color:#2E1A11; font-size:13px; font-family:inherit; outline:none;"
+                    >
+                    <button
+                        type="button"
+                        onclick="checkDeliveryPincode()"
+                        style="padding:9px 18px; border:1px solid #2E1A11; background:#2E1A11; color:#FFFDF9; font-size:10px; letter-spacing:1.5px; text-transform:uppercase; font-weight:600; cursor:pointer;"
+                    >
+                        Check
+                    </button>
+                </div>
+                <div id="pincodeResultBox" style="margin-top:10px; font-size:12px; display:none; line-height:1.5;"></div>
+            </div>
+
+
+            <!-- =================================================
+                 PRODUCT FEATURES
+            ================================================== -->
+
+            <div class="product-features">
+
+
+                <!-- FEATURE 1 -->
+
+                <div class="feature-item">
+
+                    <span class="feature-icon">
+
+                        ✦
+
+                    </span>
+
+
+                    <div>
+
+                        <strong>
+
+                            Premium Quality
+
+                        </strong>
+
+
+                        <p>
+
+                            Crafted with attention to detail.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- FEATURE 2 -->
+
+                <div class="feature-item">
+
+                    <span class="feature-icon">
+
+                        ◇
+
+                    </span>
+
+
+                    <div>
+
+                        <strong>
+
+                            Elegant Packaging
+
+                        </strong>
+
+
+                        <p>
+
+                            Beautifully packed for every order.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- FEATURE 3 -->
+
+                <div class="feature-item">
+
+                    <span class="feature-icon">
+
+                        ↺
+
+                    </span>
+
+
+                    <div>
+
+                        <strong>
+
+                            Easy Returns
+
+                        </strong>
+
+
+                        <p>
+
+                            Simple and convenient returns.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- =========================================================
+     AI RECOMMENDATIONS: COMPLETE THE LOOK
+========================================================= -->
+{% if ai_recommendations %}
+<section class="ai-recommendations-section" style="padding:60px 5% 70px; background:#faf6ef; border-top:1px solid #E6D5C3;">
+    <div style="max-width:1200px; margin:0 auto;">
+        <div style="text-align:center; margin-bottom:36px;">
+            <span style="font-size:10px; letter-spacing:2.5px; text-transform:uppercase; color:#B06A47; font-weight:600; display:block; margin-bottom:8px;">
+                ✨ AI STYLING PAIRINGS
+            </span>
+            <h2 style="font-family:'Cormorant Garamond', Georgia, serif; font-size:36px; font-weight:400; color:#2E1A11; margin:0 0 10px;">
+                Complete The <em>Look</em>
+            </h2>
+            <p style="font-size:14px; color:#7A5E4E; max-width:560px; margin:0 auto; line-height:1.6;">
+                Handpicked by Vastram AI to coordinate silhouettes, hues, and artisan accents tailored to this piece.
+            </p>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:24px;">
+            {% for item in ai_recommendations %}
+            <article style="background:#fff; border:1px solid #E6D5C3; display:flex; flex-direction:column; position:relative; transition:transform 0.25s ease, box-shadow 0.25s ease;"
+                     onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 12px 30px rgba(0,0,0,0.08)';"
+                     onmouseout="this.style.transform='none'; this.style.boxShadow='none';">
+
+                <!-- AI BADGE -->
+                <span style="position:absolute; top:12px; left:12px; z-index:2; background:#2E1A11; color:#FFFDF9; font-size:9px; letter-spacing:1.5px; text-transform:uppercase; padding:4px 8px; font-weight:600;">
+                    {{ item.ai_badge|default:'Complete The Look' }}
+                </span>
+
+                <!-- IMAGE -->
+                <a href="{% url 'product_detail' item.id %}" style="display:block; aspect-ratio:3/4; overflow:hidden; background:#F6ECE1; position:relative;">
+                    <img
+                        src="{{ item.image }}"
+                        alt="{{ item.name }}"
+                        loading="lazy"
+                        style="width:100%; height:100%; object-fit:cover; transition:transform 0.4s ease;"
+                        onmouseover="this.style.transform='scale(1.04)';"
+                        onmouseout="this.style.transform='scale(1)';"
+                        onerror="this.src='/static/store/images/banner.png';"
+                    >
+                </a>
+
+                <!-- CONTENT -->
+                <div style="padding:16px 18px 20px; flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+                    <div>
+                        <span style="font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:#B06A47; display:block; margin-bottom:4px; font-weight:600;">
+                            {{ item.category.name|default:'Vastram Piece' }}
+                        </span>
+                        <h3 style="font-size:15px; font-weight:500; margin:0 0 8px; line-height:1.35;">
+                            <a href="{% url 'product_detail' item.id %}" style="color:#2E1A11; text-decoration:none;">
+                                {{ item.name }}
+                            </a>
+                        </h3>
+                        <p style="font-size:12px; color:#7A5E4E; font-style:italic; line-height:1.45; margin:0 0 12px; border-left:2px solid #B06A47; padding-left:8px;">
+                            {{ item.ai_reason }}
+                        </p>
+                    </div>
+
+                    <div>
+                        <div style="margin-bottom:14px;">
+                            {% if item.discount_price %}
+                                <span style="font-size:16px; font-weight:600; color:#B06A47;">₹{{ item.discount_price|floatformat:0 }}</span>
+                                <span style="font-size:13px; text-decoration:line-through; color:#a39589; margin-left:6px;">₹{{ item.price|floatformat:0 }}</span>
+                            {% else %}
+                                <span style="font-size:16px; font-weight:600; color:#2E1A11;">₹{{ item.price|floatformat:0 }}</span>
+                            {% endif %}
+                        </div>
+
+                        <div style="display:flex; gap:8px;">
+                            <a href="{% url 'product_detail' item.id %}" style="flex:1; text-align:center; padding:9px 12px; border:1px solid #2E1A11; background:transparent; color:#2E1A11; font-size:10px; letter-spacing:1.5px; text-transform:uppercase; text-decoration:none; font-weight:600; transition:all 0.2s;"
+                               onmouseover="this.style.background='#2E1A11'; this.style.color='#fff';"
+                               onmouseout="this.style.background='transparent'; this.style.color='#2E1A11';">
+                                View Piece
+                            </a>
+                            <form method="POST" action="{% url 'add_to_cart' item.id %}" style="flex:1; margin:0;">
+                                {% csrf_token %}
+                                <input type="hidden" name="quantity" value="1">
+                                <button type="submit" style="width:100%; padding:9px 12px; border:1px solid #B06A47; background:#B06A47; color:#FFFDF9; font-size:10px; letter-spacing:1.5px; text-transform:uppercase; font-weight:600; cursor:pointer;">
+                                    + Add
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- =========================================================
+     STAGE 3: CUSTOMER REVIEWS & RATINGS SECTION
+========================================================= -->
+<section id="customerReviews" class="vastram-reviews-section" style="padding: 60px 5% 70px; background: #fdfbf7; border-top: 1px solid #E6D5C3;">
+    <div style="max-width: 1200px; margin: 0 auto;">
+        
+        <!-- SECTION TITLE & SUMMARY -->
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px; margin-bottom: 34px; padding-bottom: 20px; border-bottom: 1px solid #E6D5C3;">
+            <div>
+                <span style="font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #B06A47; font-weight: 600; display: block; margin-bottom: 6px;">
+                    ATELIER REVIEWS &amp; TESTIMONIALS
+                </span>
+                <h2 style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; font-weight: 400; color: #2E1A11; margin: 0;">
+                    Customer <em>Reflections</em>
+                </h2>
+            </div>
+            
+            {% if avg_rating %}
+                <div style="display:flex; align-items:center; gap:12px; background:#faf6ef; border:1px solid #E6D5C3; padding:10px 18px; border-radius:3px;">
+                    <span style="font-size:26px; color:#B06A47;">★</span>
+                    <div>
+                        <div style="font-size:18px; font-weight:600; color:#2E1A11; line-height:1.2;">
+                            {{ avg_rating }} <span style="font-size:13px; font-weight:400; color:#7A5E4E;">/ 5.0</span>
+                        </div>
+                        <span style="font-size:11px; color:#7A5E4E; letter-spacing:0.8px;">
+                            Based on {{ reviews_count }} approved review{{ reviews_count|pluralize }}
+                        </span>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 40px; align-items:start;">
+            
+            <!-- REVIEWS LIST -->
+            <div>
+                <h3 style="font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; color: #2E1A11; margin: 0 0 20px; font-weight: 600;">
+                    Published Reviews ({{ reviews_count }})
+                </h3>
+
+                {% if approved_reviews %}
+                    <div style="display:flex; flex-direction:column; gap:20px;">
+                        {% for r in approved_reviews %}
+                            <article style="background:#ffffff; border:1px solid #E6D5C3; padding:20px; border-radius:3px; box-shadow:0 2px 8px rgba(0,0,0,0.03);">
+                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                                    <div style="display:flex; align-items:center; gap:8px;">
+                                        <div style="color:#B06A47; font-size:14px; letter-spacing:2px;">
+                                            {% for i in "12345" %}
+                                                {% if forloop.counter <= r.rating %}★{% else %}☆{% endif %}
+                                            {% endfor %}
+                                        </div>
+                                        <strong style="font-size:13px; color:#2E1A11;">
+                                            {{ r.user.first_name|default:r.user.username }}
+                                        </strong>
+                                    </div>
+                                    <time style="font-size:11px; color:#9c8c7d;">{{ r.created_at|date:"d M Y" }}</time>
+                                </div>
+
+                                {% if r.is_verified_purchase %}
+                                    <div style="display:inline-flex; align-items:center; gap:5px; font-size:10px; font-weight:600; letter-spacing:1px; text-transform:uppercase; color:#2e7d32; margin-bottom:8px;">
+                                        <span>✓</span> Verified Buyer
+                                    </div>
+                                {% endif %}
+
+                                {% if r.title %}
+                                    <h4 style="font-size:14px; color:#2E1A11; margin:4px 0 6px; font-weight:600;">{{ r.title }}</h4>
+                                {% endif %}
+
+                                <p style="font-size:13px; color:#4a443e; line-height:1.6; margin:0;">
+                                    {{ r.comment }}
+                                </p>
+                            </article>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div style="background:#ffffff; border:1px dashed #E6D5C3; padding:30px; text-align:center; border-radius:3px;">
+                        <span style="font-size:20px; color:#B06A47; display:block; margin-bottom:8px;">✦</span>
+                        <p style="font-size:13px; color:#7A5E4E; margin:0 0 10px;">
+                            No public reviews yet for this piece.
+                        </p>
+                        <p style="font-size:12px; color:#9c8c7d; margin:0;">
+                            Be the first to share your thoughts after acquiring this design.
+                        </p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- REVIEW SUBMISSION FORM / STATUS -->
+            <div style="background:#ffffff; border:1px solid #E6D5C3; padding:28px; border-radius:3px;">
+                <h3 style="font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; color: #2E1A11; margin: 0 0 8px; font-weight: 600;">
+                    Share Your Experience
+                </h3>
+                <p style="font-size:12px; color:#7A5E4E; margin:0 0 20px; line-height:1.5;">
+                    Your perspective assists other patrons in discerning silhouette, fit, and craftsmanship.
+                </p>
+
+                {% if request.user.is_authenticated %}
+                    {% if user_review %}
+                        <div style="padding:14px 18px; background:#faf6ef; border:1px solid #E6D5C3; border-left:3px solid #B06A47; margin-bottom:20px;">
+                            <strong style="font-size:11px; letter-spacing:1px; text-transform:uppercase; color:#B06A47; display:block; margin-bottom:4px;">
+                                {% if user_review.is_approved %}
+                                    Your Review is Published
+                                {% else %}
+                                    Review Pending Moderation
+                                {% endif %}
+                            </strong>
+                            <p style="font-size:12px; color:#2E1A11; margin:0;">
+                                {% if user_review.is_approved %}
+                                    Thank you! Your {{ user_review.rating }}★ review is live for this piece. You may update your feedback below.
+                                {% else %}
+                                    Your {{ user_review.rating }}★ review has been submitted and is awaiting team approval before being published. You may adjust your feedback below.
+                                {% endif %}
+                            </p>
+                        </div>
+                    {% endif %}
+
+                    <form id="productReviewForm" method="post" action="{% url 'submit_product_review' product.id %}">
+                        {% csrf_token %}
+
+                        <!-- STAR RATING SELECTOR -->
+                        <div style="margin-bottom:18px;">
+                            <label style="font-size:11px; font-weight:600; letter-spacing:1px; text-transform:uppercase; color:#7A5E4E; display:block; margin-bottom:6px;">
+                                Rating *
+                            </label>
+                            <div class="vastram-star-picker" style="display:flex; gap:6px; font-size:24px; color:#d4c4b5; cursor:pointer;">
+                                {% for i in "12345" %}
+                                    <span class="vastram-star-icon" data-value="{{ forloop.counter }}" tabindex="0" role="button" aria-label="Rate {{ forloop.counter }} stars" style="transition:color 0.15s ease;">
+                                        ★
+                                    </span>
+                                {% endfor %}
+                            </div>
+                            <input type="hidden" name="rating" id="reviewRatingInput" value="{% if user_review %}{{ user_review.rating }}{% else %}5{% endif %}">
+                        </div>
+
+                        <!-- TITLE (OPTIONAL) -->
+                        <div style="margin-bottom:16px;">
+                            <label for="reviewTitleInput" style="font-size:11px; font-weight:600; letter-spacing:1px; text-transform:uppercase; color:#7A5E4E; display:block; margin-bottom:6px;">
+                                Review Headline (Optional)
+                            </label>
+                            <input type="text" id="reviewTitleInput" name="title" value="{% if user_review %}{{ user_review.title }}{% endif %}" placeholder="e.g., Exquisite drape and authentic silk feel" style="width:100%; padding:10px 14px; font-size:13px; border:1px solid #DFCBB6; background:#fff; outline:none; box-sizing:border-box;">
+                        </div>
+
+                        <!-- COMMENT (REQUIRED) -->
+                        <div style="margin-bottom:20px;">
+                            <label for="reviewCommentInput" style="font-size:11px; font-weight:600; letter-spacing:1px; text-transform:uppercase; color:#7A5E4E; display:block; margin-bottom:6px;">
+                                Your Thoughts *
+                            </label>
+                            <textarea id="reviewCommentInput" name="comment" rows="4" required placeholder="Describe the fit, fabric quality, and comfort..." style="width:100%; padding:10px 14px; font-size:13px; border:1px solid #DFCBB6; background:#fff; outline:none; resize:vertical; box-sizing:border-box;">{% if user_review %}{{ user_review.comment }}{% endif %}</textarea>
+                        </div>
+
+                        <!-- MODERATION NOTICE (STRICT CONDITION #4) -->
+                        <p style="font-size:11px; color:#7A5E4E; font-style:italic; margin:0 0 16px; line-height:1.4;">
+                            ℹ️ Note: All submitted reviews undergo verification by our atelier concierge before being published to the public storefront.
+                        </p>
+
+                        <button type="submit" id="submitReviewBtn" style="width:100%; background:#2E1A11; color:#ffffff; border:none; padding:12px; font-size:11px; letter-spacing:2px; text-transform:uppercase; font-weight:600; cursor:pointer; transition:background 0.2s ease;">
+                            {% if user_review %}Update Review{% else %}Submit Review for Moderation{% endif %}
+                        </button>
+                    </form>
+                {% else %}
+                    <div style="text-align:center; padding:24px; background:#faf6ef; border:1px solid #E6D5C3;">
+                        <span style="font-size:20px; color:#B06A47; display:block; margin-bottom:8px;">🔒</span>
+                        <p style="font-size:13px; color:#2E1A11; margin:0 0 14px;">
+                            Please sign in with your customer account to submit a product review.
+                        </p>
+                        <a href="{% url 'login' %}?next={{ request.path }}" style="display:inline-block; background:#2E1A11; color:#fff; padding:9px 20px; font-size:11px; letter-spacing:1.5px; text-transform:uppercase; text-decoration:none; font-weight:600;">
+                            Sign In to Review
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+
+    <!-- =========================================================
+         ATELIER SIZE GUIDE MODAL
+    ========================================================= -->
+    <div id="sizeGuideModal" style="display:none; position:fixed; inset:0; background:rgba(20,18,16,0.72); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); z-index:100000; align-items:center; justify-content:center; padding:20px;">
+        <div style="background:#FFFDF9; max-width:620px; width:100%; border:1px solid #DFCBB6; padding:32px 28px; position:relative; box-shadow:0 24px 60px rgba(0,0,0,0.35); max-height:90vh; overflow-y:auto;">
+            <button
+                type="button"
+                onclick="closeSizeGuideModal()"
+                style="position:absolute; top:16px; right:16px; background:none; border:none; font-size:22px; line-height:1; cursor:pointer; color:#7A5E4E; padding:6px;"
+                aria-label="Close Size Guide"
+            >×</button>
+
+            <span style="font-size:10px; letter-spacing:2px; text-transform:uppercase; color:#B06A47; font-weight:700;">
+                VASTRAM ATELIER MEASUREMENTS
+            </span>
+            <h3 style="font-family:Georgia,serif; font-size:24px; font-weight:400; margin:6px 0 16px;">
+                Standard Size &amp; Fit Guide
+            </h3>
+            <p style="font-size:12px; color:#7a6e65; line-height:1.6; margin-bottom:18px;">
+                Our silhouettes are crafted with bespoke artisanal tailoring. Reference our standard measurements below to find your ideal fit:
+            </p>
+
+            <table style="width:100%; border-collapse:collapse; font-size:12px; text-align:left; margin-bottom:20px;">
+                <thead>
+                    <tr style="background:#F6ECE1; border-bottom:1px solid #DFCBB6;">
+                        <th style="padding:10px 12px; color:#2E1A11;">Size</th>
+                        <th style="padding:10px 12px; color:#2E1A11;">Bust (in)</th>
+                        <th style="padding:10px 12px; color:#2E1A11;">Waist (in)</th>
+                        <th style="padding:10px 12px; color:#2E1A11;">Hip (in)</th>
+                        <th style="padding:10px 12px; color:#2E1A11;">Length</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr style="border-bottom:1px solid #EDE0D1;">
+                        <td style="padding:10px 12px; font-weight:600;">XS</td>
+                        <td style="padding:10px 12px;">32"</td>
+                        <td style="padding:10px 12px;">26"</td>
+                        <td style="padding:10px 12px;">35"</td>
+                        <td style="padding:10px 12px;">Regular</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid #EDE0D1; background:#FFFDF9;">
+                        <td style="padding:10px 12px; font-weight:600;">S</td>
+                        <td style="padding:10px 12px;">34"</td>
+                        <td style="padding:10px 12px;">28"</td>
+                        <td style="padding:10px 12px;">37"</td>
+                        <td style="padding:10px 12px;">Regular</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid #EDE0D1;">
+                        <td style="padding:10px 12px; font-weight:600;">M</td>
+                        <td style="padding:10px 12px;">36"</td>
+                        <td style="padding:10px 12px;">30"</td>
+                        <td style="padding:10px 12px;">39"</td>
+                        <td style="padding:10px 12px;">Regular</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid #EDE0D1; background:#FFFDF9;">
+                        <td style="padding:10px 12px; font-weight:600;">L</td>
+                        <td style="padding:10px 12px;">38"</td>
+                        <td style="padding:10px 12px;">32"</td>
+                        <td style="padding:10px 12px;">41"</td>
+                        <td style="padding:10px 12px;">Regular</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid #EDE0D1;">
+                        <td style="padding:10px 12px; font-weight:600;">XL</td>
+                        <td style="padding:10px 12px;">40"</td>
+                        <td style="padding:10px 12px;">34"</td>
+                        <td style="padding:10px 12px;">43"</td>
+                        <td style="padding:10px 12px;">Regular</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid #EDE0D1; background:#FFFDF9;">
+                        <td style="padding:10px 12px; font-weight:600;">XXL</td>
+                        <td style="padding:10px 12px;">42"</td>
+                        <td style="padding:10px 12px;">36"</td>
+                        <td style="padding:10px 12px;">45"</td>
+                        <td style="padding:10px 12px;">Regular</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div style="background:#f7f1e7; padding:12px 14px; font-size:11px; color:#7A5E4E; line-height:1.5;">
+                ✦ <em>Note for Sarees &amp; Unstitched Sets: Sarees include standard 5.5m drape with unstitched 0.8m blouse piece suitable for any custom styling.</em>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- =========================================================
+     JAVASCRIPT
+========================================================= -->
+
+<script>
+
+
+/* =========================================================
+   CHANGE PRODUCT IMAGE
+========================================================= */
+
+function changeProductImage(imageUrl, button) {
+
+    const mainImage =
+        document.getElementById("mainProductImage");
+
+
+    mainImage.src = imageUrl;
+
+
+    document
+        .querySelectorAll(".product-thumbnail")
+        .forEach(function(item) {
+
+            item.classList.remove("active");
+
+        });
+
+
+    button.classList.add("active");
+
+}
+
+
+
+/* =========================================================
+   SELECT SIZE
+========================================================= */
+
+function selectSize(button) {
+
+    document
+        .querySelectorAll(".size-button")
+        .forEach(function(item) {
+
+            item.classList.remove("selected");
+
+        });
+
+
+    button.classList.add("selected");
+    const sizeInput = document.getElementById("cartSize");
+    if (sizeInput) {
+        sizeInput.value = button.textContent.trim();
+    }
+
+}
+
+
+
+/* =========================================================
+   SELECT COLOR
+========================================================= */
+
+function selectColor(button) {
+
+    document
+        .querySelectorAll(".color-button")
+        .forEach(function(item) {
+
+            item.classList.remove("selected");
+
+        });
+
+
+    button.classList.add("selected");
+    const colorInput = document.getElementById("cartColor");
+    if (colorInput) {
+        colorInput.value = button.textContent.trim();
+    }
+
+}
+
+
+
+/* =========================================================
+   INCREASE QUANTITY
+========================================================= */
+
+function increaseQuantity() {
+
+    const quantity =
+        document.getElementById("quantity");
+
+
+    const cartQuantity =
+        document.getElementById("cartQuantity");
+
+
+    let current =
+        parseInt(quantity.value);
+
+
+    let max =
+        parseInt(quantity.max);
+
+
+    if (current < max) {
+
+        current = current + 1;
+
+        quantity.value = current;
+
+        cartQuantity.value = current;
+
+    }
+
+}
+
+
+
+/* =========================================================
+   DECREASE QUANTITY
+========================================================= */
+
+function decreaseQuantity() {
+
+    const quantity =
+        document.getElementById("quantity");
+
+
+    const cartQuantity =
+        document.getElementById("cartQuantity");
+
+
+    let current =
+        parseInt(quantity.value);
+
+
+    if (current > 1) {
+
+        current = current - 1;
+
+        quantity.value = current;
+
+        cartQuantity.value = current;
+
+    }
+
+}
+
+
+
+/* =========================================================
+   WISHLIST
+========================================================= */
+
+function toggleWishlist(button, productId) {
+    const csrfInput = document.querySelector("[name=csrfmiddlewaretoken]");
+    const csrfToken = csrfInput ? csrfInput.value : "";
+
+    fetch("/wishlist/toggle/" + productId + "/", {
+        method: "POST",
+        headers: {
+            "X-Requested-With": "XMLHttpRequest",
+            "X-CSRFToken": csrfToken
+        }
+    })
+    .then(function(res) { return res.json(); })
+    .then(function(data) {
+        if (data.wishlisted) {
+            button.classList.add("wishlist-active");
+            button.innerHTML = "♥";
+        } else {
+            button.classList.remove("wishlist-active");
+            button.innerHTML = "♡";
+        }
+        const navBadge = document.getElementById("navWishlistCount");
+        if (navBadge) {
+            navBadge.textContent = data.wishlist_count;
+            navBadge.style.display = data.wishlist_count > 0 ? "flex" : "none";
+        }
+    });
+}
+
+
+/* =========================================================
+   STAGE 3: STAR RATING PICKER & REVIEW SUBMISSION
+========================================================= */
+
+let selectedReviewRating = parseInt(document.getElementById("reviewRatingInput") ? document.getElementById("reviewRatingInput").value : 5) || 5;
+
+function setReviewRating(rating) {
+    selectedReviewRating = rating;
+    const input = document.getElementById("reviewRatingInput");
+    if (input) input.value = rating;
+    renderStars(rating);
+}
+
+function hoverReviewRating(rating) {
+    renderStars(rating);
+}
+
+function resetReviewRating() {
+    renderStars(selectedReviewRating);
+}
+
+function renderStars(rating) {
+    document.querySelectorAll(".vastram-star-icon").forEach(function(star) {
+        const val = parseInt(star.dataset.value);
+        if (val <= rating) {
+            star.style.color = "#B06A47";
+        } else {
+            star.style.color = "#d4c4b5";
+        }
+    });
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+    renderStars(selectedReviewRating);
+
+    const reviewForm = document.getElementById("productReviewForm");
+    if (reviewForm) {
+        reviewForm.addEventListener("submit", function(e) {
+            const submitBtn = document.getElementById("submitReviewBtn");
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = "Submitting...";
+            }
+        });
+    }
+
+    /* Auto-fill and check remembered PIN code */
+    var savedPin = localStorage.getItem("vastram_last_pin");
+    if (savedPin) {
+        var pinInput = document.getElementById("deliveryPincodeInput");
+        if (pinInput) {
+            pinInput.value = savedPin;
+            checkDeliveryPincode();
+        }
+    }
+
+    /* Enable Native Mobile Share button when supported by browser */
+    var nativeBtn = document.getElementById("nativeShareBtn");
+    if (nativeBtn && typeof navigator !== "undefined" && typeof navigator.share === "function") {
+        nativeBtn.style.display = "inline-flex";
+    }
+});
+
+/* =========================================================
+   SIZE GUIDE, SOCIAL MEDIA SHARING & DELIVERY PINCODE CHECKER
+========================================================= */
+
+function openSizeGuideModal() {
+    var modal = document.getElementById("sizeGuideModal");
+    if (modal) modal.style.display = "flex";
+}
+
+function closeSizeGuideModal() {
+    var modal = document.getElementById("sizeGuideModal");
+    if (modal) modal.style.display = "none";
+}
+
+function toggleSharePanel(forceState) {
+    var panel = document.getElementById("vastramSharePanel");
+    var trigger = document.getElementById("productShareTriggerBtn");
+    if (!panel) return;
+    var isOpen = panel.classList.contains("is-open");
+    var nextOpen = typeof forceState === "boolean" ? forceState : !isOpen;
+    if (nextOpen) {
+        panel.classList.add("is-open");
+        if (trigger) trigger.setAttribute("aria-expanded", "true");
+    } else {
+        panel.classList.remove("is-open");
+        if (trigger) trigger.setAttribute("aria-expanded", "false");
+    }
+}
+
+function getProductShareData() {
+    var panel = document.getElementById("vastramSharePanel");
+    var fallbackUrl = window.location.href.split("?")[0];
+    if (!panel) {
+        return {
+            title: document.title,
+            text: document.title,
+            url: fallbackUrl
+        };
+    }
+    return {
+        title: panel.dataset.shareTitle || document.title,
+        text: panel.dataset.shareText || document.title,
+        url: panel.dataset.shareUrl || fallbackUrl
+    };
+}
+
+function copyTextWithFallback(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        return navigator.clipboard.writeText(text).catch(function() {
+            return legacyCopyFallback(text);
+        });
+    }
+    return Promise.resolve(legacyCopyFallback(text));
+}
+
+function legacyCopyFallback(text) {
+    try {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        return ok;
+    } catch (e) {
+        return false;
+    }
+}
+
+function copyProductShareLink() {
+    var data = getProductShareData();
+    var btn = document.getElementById("copyProductLinkBtn");
+    var copyIcon = document.getElementById("copyProductLinkIcon");
+    var checkIcon = document.getElementById("copyProductCheckIcon");
+    var urlInput = document.getElementById("shareCanonicalUrlInput");
+
+    copyTextWithFallback(data.url).then(function(ok) {
+        if (ok === false && urlInput) {
+            urlInput.focus();
+            urlInput.select();
+            showVastramToast("Select and copy the product link shown below.");
+            return;
+        }
+        if (btn) btn.classList.add("is-copied");
+        if (copyIcon) copyIcon.style.display = "none";
+        if (checkIcon) checkIcon.style.display = "block";
+        setTimeout(function() {
+            if (btn) btn.classList.remove("is-copied");
+            if (copyIcon) copyIcon.style.display = "block";
+            if (checkIcon) checkIcon.style.display = "none";
+        }, 2200);
+        showVastramToast("Product link copied to clipboard");
+    });
+}
+
+function handleInstagramShare() {
+    var data = getProductShareData();
+    var igCaption = data.text + "\n" + data.url;
+    var guide = document.getElementById("instagramShareGuide");
+    if (guide) {
+        guide.style.display = "block";
+    }
+    copyTextWithFallback(igCaption).then(function(ok) {
+        if (ok === false) {
+            showVastramToast("Copy the link below to share on Instagram.");
+        } else {
+            showVastramToast("Caption & product link copied for Instagram");
+        }
+    });
+}
+
+function triggerNativeShare() {
+    var data = getProductShareData();
+    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+        navigator.share({
+            title: data.title,
+            text: data.text,
+            url: data.url
+        }).catch(function(err) {
+            if (err && err.name === "AbortError") {
+                return;
+            }
+            toggleSharePanel(true);
+            copyProductShareLink();
+        });
+    } else {
+        toggleSharePanel(true);
+        copyProductShareLink();
+    }
+}
+
+function shareProductPiece() {
+    toggleSharePanel();
+}
+
+function showVastramToast(msg) {
+    var existing = document.getElementById("vastramToast");
+    if (existing) existing.remove();
+    var toast = document.createElement("div");
+    toast.id = "vastramToast";
+    toast.textContent = msg;
+    toast.style.cssText = "position:fixed; bottom:30px; left:50%; transform:translateX(-50%); background:#2E1A11; color:#FFFDF9; padding:12px 24px; border-radius:30px; font-size:12px; letter-spacing:1px; z-index:99999; box-shadow:0 8px 24px rgba(0,0,0,0.25); border:1px solid #B06A47;";
+    document.body.appendChild(toast);
+    setTimeout(function() { toast.remove(); }, 2800);
+}
+
+function checkDeliveryPincode() {
+    var input = document.getElementById("deliveryPincodeInput");
+    var resBox = document.getElementById("pincodeResultBox");
+    if (!input || !resBox) return;
+    var pin = input.value.trim();
+    if (!/^\d{6}$/.test(pin)) {
+        resBox.style.display = "block";
+        resBox.style.color = "#922b2b";
+        resBox.innerHTML = "Please enter a valid 6-digit Indian PIN code.";
+        return;
+    }
+    localStorage.setItem("vastram_last_pin", pin);
+    var d = new Date();
+    d.setDate(d.getDate() + 4);
+    var options = { weekday: 'short', month: 'short', day: 'numeric' };
+    var dateStr = d.toLocaleDateString('en-IN', options);
+
+    resBox.style.display = "block";
+    resBox.style.color = "#2e7d32";
+    resBox.innerHTML = "<strong>✓ Express Delivery Available to PIN " + pin + "</strong><br><span style='color:#635850;'>Estimated delivery by <strong>" + dateStr + "</strong> via Blue Dart / Delhivery Express. Signature luxury atelier box included.</span>";
+}
+</script>
+
+<style>
+.vastram-share-trigger-btn {
+    width: auto !important;
+    min-width: 94px;
+    padding: 0 14px !important;
+    gap: 7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.vastram-share-trigger-label {
+    font-size: 10px;
+    letter-spacing: 1.8px;
+    font-weight: 600;
+}
+
+.vastram-share-panel {
+    display: none;
+    margin: 18px 0 24px;
+    padding: 18px 20px;
+    background: #FBF5EE;
+    border: 1px solid #DFCBB6;
+    border-top: 2px solid #B06A47;
+}
+
+.vastram-share-panel.is-open {
+    display: block;
+}
+
+.vastram-share-panel-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid #E6D5C3;
+}
+
+.vastram-share-kicker {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #B06A47;
+}
+
+.vastram-share-sub {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: #2E1A11;
+    font-family: Georgia, "Times New Roman", serif;
+}
+
+.vastram-share-panel-close {
+    background: none;
+    border: none;
+    font-size: 20px;
+    line-height: 1;
+    color: #7A5E4E;
+    cursor: pointer;
+    padding: 4px 8px;
+    min-width: 34px;
+    min-height: 34px;
+}
+
+.vastram-share-grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.vastram-share-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    min-width: 46px;
+    min-height: 46px;
+    padding: 0;
+    background: #FFFDF9;
+    border: 1px solid #DFCBB6;
+    border-radius: 50%;
+    color: #ffffff;
+    text-decoration: none;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease, background 0.2s ease;
+    box-sizing: border-box;
+    box-shadow: 0 3px 10px rgba(36, 32, 29, 0.12);
+}
+
+.vastram-share-btn svg {
+    width: 21px !important;
+    height: 21px !important;
+    flex-shrink: 0;
+    display: block;
+}
+
+.vastram-share-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 16px rgba(36, 32, 29, 0.24);
+    filter: brightness(1.06);
+    color: #ffffff;
+}
+
+.vastram-share-native {
+    background: linear-gradient(135deg, #B06A47, #c88759);
+    border-color: #B06A47;
+    color: #ffffff;
+}
+
+.vastram-share-whatsapp {
+    background: #25D366;
+    border-color: #25D366;
+    color: #ffffff;
+}
+
+.vastram-share-instagram {
+    background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%);
+    border-color: transparent;
+    color: #ffffff;
+}
+
+.vastram-share-facebook {
+    background: #1877F2;
+    border-color: #1877F2;
+    color: #ffffff;
+}
+
+.vastram-share-telegram {
+    background: #26A5E4;
+    border-color: #26A5E4;
+    color: #ffffff;
+}
+
+.vastram-share-pinterest {
+    background: #E60023;
+    border-color: #E60023;
+    color: #ffffff;
+}
+
+.vastram-share-x {
+    background: #0F1419;
+    border-color: #0F1419;
+    color: #ffffff;
+}
+
+.vastram-share-copy {
+    background: #FFFDF9;
+    border-color: #B06A47;
+    color: #B06A47;
+}
+
+.vastram-share-copy:hover {
+    background: #B06A47;
+    border-color: #B06A47;
+    color: #ffffff;
+}
+
+.vastram-share-btn.is-copied,
+.vastram-share-btn.is-copied:hover {
+    background: #2e7d32;
+    border-color: #2e7d32;
+    color: #ffffff;
+}
+
+.vastram-ig-guide {
+    margin-top: 12px;
+    padding: 12px 14px;
+    background: #FFFDF9;
+    border: 1px solid #e2d5c5;
+    border-left: 3px solid #B06A47;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #4a3f37;
+}
+
+.vastram-ig-guide p {
+    margin: 0 0 10px;
+}
+
+.vastram-ig-guide-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.vastram-ig-open-link {
+    display: inline-block;
+    padding: 7px 14px;
+    background: #2E1A11;
+    color: #FFFDF9;
+    font-size: 10px;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.vastram-ig-recopy-btn {
+    padding: 7px 12px;
+    background: transparent;
+    border: 1px solid #DFCBB6;
+    color: #2E1A11;
+    font-size: 10px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.vastram-share-url-row {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.vastram-share-url-label {
+    font-size: 10px;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+    color: #7A5E4E;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+#shareCanonicalUrlInput {
+    flex: 1;
+    min-width: 0;
+    padding: 7px 10px;
+    border: 1px solid #DFCBB6;
+    background: #FFFDF9;
+    color: #4e4741;
+    font-size: 11px;
+    font-family: inherit;
+    outline: none;
+}
+
+@media (max-width: 900px) {
+    .vastram-share-grid {
+        gap: 9px;
+    }
+}
+
+@media (max-width: 600px) {
+    .vastram-share-grid {
+        gap: 8px;
+    }
+
+    .vastram-share-btn {
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .vastram-share-url-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+</style>
+
+
+{% endblock %}

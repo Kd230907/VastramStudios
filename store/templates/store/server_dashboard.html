@@ -1,0 +1,113 @@
+{% extends "store/server_base.html" %}
+
+{% block title %}Server Operations | Vastram Studios{% endblock %}
+{% block server_title %}Operations Overview{% endblock %}
+
+{% block server_content %}
+<div class="srv-cards">
+    <div class="srv-card">
+        <span>Total Revenue (Active)</span>
+        <strong>₹{{ total_revenue|floatformat:0 }}</strong>
+    </div>
+    <div class="srv-card">
+        <span>Total Orders</span>
+        <strong>{{ total_orders }}</strong>
+    </div>
+    <div class="srv-card">
+        <span>Pending / Confirmed</span>
+        <strong>{{ pending_orders }}</strong>
+    </div>
+    <div class="srv-card">
+        <span>Open Returns / Exchanges</span>
+        <strong>{{ open_returns_count }}</strong>
+    </div>
+    <div class="srv-card">
+        <span>Open Enquiries</span>
+        <strong>{{ open_enquiries_count }}</strong>
+    </div>
+</div>
+
+<div class="srv-panel">
+    <h2>Recent Customer Orders</h2>
+    <table class="srv-table">
+        <thead>
+            <tr>
+                <th>Order</th>
+                <th>Customer</th>
+                <th>Total</th>
+                <th>Payment</th>
+                <th>Status</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in recent_orders %}
+                <tr>
+                    <td><a href="{% url 'server_orders' %}?q={{ order.id }}">#{{ order.id }}</a></td>
+                    <td>{{ order.full_name }}<br><small>{{ order.phone }}</small></td>
+                    <td>₹{{ order.total_amount|floatformat:0 }}</td>
+                    <td>{{ order.get_payment_method_display }} ({{ order.get_payment_status_display }})</td>
+                    <td>{{ order.get_status_display }}</td>
+                    <td>{{ order.created_at|date:"d M Y" }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6">No orders placed yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="srv-panel">
+    <h2>Recent Return &amp; Exchange Requests</h2>
+    <table class="srv-table">
+        <thead>
+            <tr>
+                <th>Request</th>
+                <th>Order</th>
+                <th>Item</th>
+                <th>Type &amp; Reason</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for rr in recent_returns %}
+                <tr>
+                    <td>#{{ rr.id }}</td>
+                    <td>#{{ rr.order_id }}</td>
+                    <td>{{ rr.order_item.product_name|default:"Item" }} (×{{ rr.quantity }})</td>
+                    <td>{{ rr.get_request_type_display }} — {{ rr.get_reason_display }}</td>
+                    <td>{{ rr.get_status_display }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5">No return requests submitted yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="srv-panel">
+    <h2>Low Stock Alerts (≤ 5 Units)</h2>
+    <table class="srv-table">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Category</th>
+                <th>Stock</th>
+                <th>Price</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for product in low_stock_products %}
+                <tr>
+                    <td>{{ product.name }}</td>
+                    <td>{{ product.category.name }}</td>
+                    <td><strong style="color:{% if product.stock == 0 %}#8b2e2e{% else %}#B06A47{% endif %};">{{ product.stock }}</strong></td>
+                    <td>₹{{ product.price|floatformat:0 }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="4">All products have healthy stock levels.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

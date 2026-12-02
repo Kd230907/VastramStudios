@@ -1,0 +1,73 @@
+{% extends "store/server_base.html" %}
+
+{% block title %}Returns & Exchanges | Vastram Backend{% endblock %}
+{% block server_title %}Returns &amp; Exchanges{% endblock %}
+
+{% block server_content %}
+<div class="srv-panel">
+    <form method="get" style="display:flex; gap:10px; margin-bottom:18px;">
+        <select name="status" class="srv-select">
+            <option value="">All Request Statuses</option>
+            {% for val, label in status_choices %}
+                <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="srv-btn">Filter</button>
+    </form>
+
+    <table class="srv-table">
+        <thead>
+            <tr>
+                <th>Req #</th>
+                <th>Order &amp; Item</th>
+                <th>Type &amp; Reason</th>
+                <th>Refund</th>
+                <th>Process Request</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for rr in returns %}
+                <tr>
+                    <td>#{{ rr.id }}<br><small>{{ rr.created_at|date:"d M Y" }}</small></td>
+                    <td>
+                        <strong>Order #{{ rr.order_id }}</strong> ({{ rr.order.full_name }})<br>
+                        <small>{{ rr.order_item.product_name|default:"Item" }} × {{ rr.quantity }}</small>
+                        {% if rr.details %}<br><small>Customer note: {{ rr.details }}</small>{% endif %}
+                    </td>
+                    <td>
+                        {{ rr.get_request_type_display }}<br>
+                        <small>{{ rr.get_reason_display }}</small>
+                        {% if rr.exchange_size or rr.exchange_color %}
+                            <br><small>Exchange: {{ rr.exchange_size }} {{ rr.exchange_color }}</small>
+                        {% endif %}
+                    </td>
+                    <td>
+                        ₹{{ rr.refund_amount|floatformat:0 }}<br>
+                        <small>{% if rr.restocked %}Restocked ✓{% else %}Not restocked{% endif %}</small>
+                    </td>
+                    <td>
+                        <form method="post" style="display:flex; flex-direction:column; gap:6px; min-width:230px;">
+                            {% csrf_token %}
+                            <input type="hidden" name="return_id" value="{{ rr.id }}">
+                            <select name="status" class="srv-select">
+                                {% for val, label in status_choices %}
+                                    <option value="{{ val }}" {% if rr.status == val %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                            <input type="text" name="admin_note" value="{{ rr.admin_note }}" placeholder="Internal / customer note" class="srv-input">
+                            {% if not rr.restocked %}
+                                <label style="font-size:11px; display:flex; align-items:center; gap:6px;">
+                                    <input type="checkbox" name="restock" value="yes"> Restock {{ rr.quantity }} unit(s)
+                                </label>
+                            {% endif %}
+                            <button type="submit" class="srv-btn">Update</button>
+                        </form>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5">No return or exchange requests found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

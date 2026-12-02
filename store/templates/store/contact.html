@@ -1,0 +1,328 @@
+{% extends "store/base.html" %}
+{% load static %}
+
+{% block title %}
+Contact Us | Vastram Studios
+{% endblock %}
+
+
+{% block content %}
+
+<!-- =====================================================
+     CONTACT HERO
+===================================================== -->
+
+<section class="contact-hero">
+
+    <div class="contact-hero-content">
+
+        <span>
+            VASTRAM STUDIOS
+        </span>
+
+        <h1>
+            Get in
+            <em>Touch.</em>
+        </h1>
+
+        <p>
+            Have a question about our collections,
+            orders or products? We'd love to hear from you.
+        </p>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     CONTACT CONTENT
+===================================================== -->
+
+<section class="contact-section">
+
+    <div class="contact-wrapper">
+
+
+        <!-- =================================================
+             CONTACT INFORMATION
+        ================================================= -->
+
+        <div class="contact-info">
+
+            <span class="contact-eyebrow">
+                CONTACT US
+            </span>
+
+            <h2>
+                We'd love to
+                <em>hear from you.</em>
+            </h2>
+
+            <p class="contact-description">
+                Whether you have a question about a product,
+                your order or our collections, our team is
+                here to help.
+            </p>
+
+
+            <!-- EMAIL -->
+
+            <div class="contact-detail">
+
+                <span>
+                    EMAIL
+                </span>
+
+                <a href="mailto:hello@vastramstudios.com">
+                    hello@vastramstudios.com
+                </a>
+
+            </div>
+
+
+            <!-- PHONE -->
+
+            <div class="contact-detail">
+
+                <span>
+                    PHONE
+                </span>
+
+                <a href="tel:+919999999999">
+                    +91 99999 99999
+                </a>
+
+            </div>
+
+
+            <!-- ADDRESS -->
+
+            <div class="contact-detail">
+
+                <span>
+                    ADDRESS
+                </span>
+
+                <p>
+                    Vastram Studios<br>
+                    Gujarat, India
+                </p>
+
+            </div>
+
+
+            <!-- SOCIAL -->
+
+            <div class="contact-social">
+
+                <span>
+                    FOLLOW US
+                </span>
+
+                <div>
+
+                    <a href="#" aria-label="Instagram">
+                        Instagram
+                    </a>
+
+                    <a href="#" aria-label="Facebook">
+                        Facebook
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             CONTACT FORM
+        ================================================= -->
+
+        <div class="contact-form-wrapper">
+
+            {% if messages %}
+            <div class="contact-messages">
+                {% for message in messages %}
+                    <p class="contact-message-alert {{ message.tags }}">{{ message }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <form
+                method="POST"
+                action=""
+                class="contact-form"
+            >
+
+                {% csrf_token %}
+
+
+                <!-- NAME -->
+
+                <div class="contact-field">
+
+                    <label for="name">
+                        Full Name
+                    </label>
+
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        placeholder="Your name"
+                        value="{{ name|default:'' }}"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- EMAIL -->
+
+                <div class="contact-field">
+
+                    <label for="email">
+                        Email Address
+                    </label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="your@email.com"
+                        value="{{ email|default:'' }}"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- PHONE -->
+
+                <div class="contact-field">
+
+                    <label for="phone">
+                        Phone Number
+                    </label>
+
+                    <input
+                        type="tel"
+                        id="phone"
+                        name="phone"
+                        placeholder="+91"
+                        value="{{ phone|default:'' }}"
+                    >
+
+                </div>
+
+
+                <!-- SUBJECT -->
+
+                <div class="contact-field">
+
+                    <label for="subject">
+                        Subject
+                    </label>
+
+                    <select
+                        id="subject"
+                        name="subject"
+                    >
+
+                        <option value="" {% if not subject %}selected{% endif %}>
+                            Select a subject
+                        </option>
+
+                        <option value="order" {% if subject == 'order' %}selected{% endif %}>
+                            Order Enquiry
+                        </option>
+
+                        <option value="product" {% if subject == 'product' %}selected{% endif %}>
+                            Product Enquiry
+                        </option>
+
+                        <option value="return" {% if subject == 'return' %}selected{% endif %}>
+                            Return / Exchange
+                        </option>
+
+                        <option value="other" {% if subject == 'other' %}selected{% endif %}>
+                            Other
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- MESSAGE -->
+
+                <div class="contact-field contact-field-full">
+
+                    <label for="message">
+                        Message
+                    </label>
+
+                    <textarea
+                        id="message"
+                        name="message"
+                        rows="6"
+                        placeholder="How can we help you?"
+                        required
+                    >{{ message|default:'' }}</textarea>
+
+                </div>
+
+
+                <!-- SUBMIT -->
+
+                <button
+                    type="submit"
+                    class="contact-submit"
+                >
+                    <span>Send Message</span>
+                    <span aria-hidden="true">→</span>
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     CONTACT BANNER
+===================================================== -->
+
+<section class="contact-banner">
+
+    <div class="contact-banner-content">
+
+        <span>
+            VASTRAM STUDIOS
+        </span>
+
+        <h2>
+            Your style.
+            <em>Your story.</em>
+        </h2>
+
+        <a
+            href="{% url 'collections' %}"
+            class="contact-banner-button"
+        >
+            <span>Explore Collection</span>
+            <span aria-hidden="true">↗</span>
+        </a>
+
+    </div>
+
+</section>
+
+
+{% endblock %}

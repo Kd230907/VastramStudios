@@ -1,0 +1,78 @@
+{% extends "store/server_base.html" %}
+
+{% block title %}Inventory & Products | Vastram Backend{% endblock %}
+{% block server_title %}Inventory &amp; Products{% endblock %}
+
+{% block server_content %}
+<div class="srv-panel">
+    <h2>Add New Product</h2>
+    <form method="post" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:12px;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="create">
+        <input type="text" name="name" placeholder="Product Name *" class="srv-input" required>
+        <select name="category_id" class="srv-select" required>
+            <option value="">Select Category *</option>
+            {% for cat in categories %}
+                <option value="{{ cat.id }}">{{ cat.name }}</option>
+            {% endfor %}
+        </select>
+        <input type="number" step="0.01" name="price" placeholder="Price (₹) *" class="srv-input" required>
+        <input type="number" step="0.01" name="discount_price" placeholder="Discount Price (Optional)" class="srv-input">
+        <input type="number" name="stock" placeholder="Initial Stock *" value="10" min="0" class="srv-input" required>
+        <input type="text" name="sizes" placeholder="Sizes (e.g. S,M,L,XL)" class="srv-input">
+        <input type="text" name="colors" placeholder="Colors (e.g. Ivory,Crimson)" class="srv-input">
+        <input type="url" name="image" placeholder="Image URL *" class="srv-input" required>
+        <input type="text" name="description" placeholder="Short Description *" class="srv-input" required style="grid-column:1 / -1;">
+        <div style="display:flex; gap:14px; align-items:center; font-size:12px;">
+            <label><input type="checkbox" name="is_new" value="yes"> New Arrival</label>
+            <label><input type="checkbox" name="is_bestseller" value="yes"> Bestseller</label>
+        </div>
+        <div>
+            <button type="submit" class="srv-btn">Create Product</button>
+        </div>
+    </form>
+</div>
+
+<div class="srv-panel">
+    <h2>Current Catalog &amp; Stock</h2>
+    <table class="srv-table">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Category</th>
+                <th>Stock &amp; Pricing</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in products %}
+                <tr>
+                    <td>
+                        <strong>{{ p.name }}</strong><br>
+                        <small>Sizes: {{ p.sizes|default:"—" }} | Colors: {{ p.colors|default:"—" }}</small>
+                    </td>
+                    <td>{{ p.category.name }}</td>
+                    <td>
+                        <form method="post" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="update">
+                            <input type="hidden" name="product_id" value="{{ p.id }}">
+                            <label style="font-size:11px;">Stock:
+                                <input type="number" name="stock" value="{{ p.stock }}" min="0" class="srv-input" style="width:75px;">
+                            </label>
+                            <label style="font-size:11px;">Price:
+                                <input type="number" step="0.01" name="price" value="{{ p.price }}" class="srv-input" style="width:95px;">
+                            </label>
+                            <label style="font-size:11px;">Sale:
+                                <input type="number" step="0.01" name="discount_price" value="{{ p.discount_price|default:'' }}" class="srv-input" style="width:95px;">
+                            </label>
+                            <button type="submit" class="srv-btn">Save</button>
+                        </form>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="3">No products yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,516 @@
+{% extends "store/base.html" %}
+{% load static %}
+
+{% block title %}Sign In | VASTRAM Studios{% endblock %}
+
+{% block content %}
+
+<section class="vast-login-page">
+
+    <!-- LEFT: LUXURY FASHION IMAGE -->
+    <div class="login-editorial">
+
+        <div class="editorial-top">
+            <span>VASTRAM</span>
+            <span>STUDIOS · EST. IN STYLE</span>
+        </div>
+
+        <div class="editorial-content">
+            <span class="editorial-eyebrow">THE ART OF DRESSING WELL</span>
+
+            <h1>
+                Elegance is<br>
+                always in<br>
+                <em>season.</em>
+            </h1>
+
+            <p>
+                Discover thoughtfully chosen pieces
+                that make every moment yours.
+            </p>
+
+            <a href="{% url 'collections' %}" class="editorial-link">
+                DISCOVER THE COLLECTION <span aria-hidden="true">→</span>
+            </a>
+        </div>
+
+        <div class="editorial-bottom">
+            <span>CRAFTED FOR YOUR EVERYDAY.</span>
+            <span>01 — VASTRAM</span>
+        </div>
+
+    </div>
+
+
+    <!-- RIGHT: LOGIN PANEL -->
+    <div class="login-form-panel">
+
+        <a href="{% url 'home' %}" class="login-brand" aria-label="Back to home">
+            <img
+                src="{% static 'store/images/vs-logo.jpeg' %}"
+                alt="Vastram Studios"
+                class="login-brand-logo"
+            >
+            <div>
+                <strong>VASTRAM</strong>
+                <small>STUDIOS</small>
+            </div>
+        </a>
+
+        <div class="login-heading">
+            <span class="login-eyebrow">YOUR PERSONAL STYLE SPACE</span>
+            <h2>Welcome back.</h2>
+            <p>Sign in to continue your journey with VASTRAM.</p>
+        </div>
+
+        {% if messages %}
+        <div class="login-messages">
+            {% for message in messages %}
+                <p class="login-message-alert {{ message.tags }}">{{ message }}</p>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- QUICK CONNECT: GOOGLE & WHATSAPP -->
+        <div class="social-login-group">
+            <button type="button" class="social-login-btn google-btn" onclick="openGoogleModal()" aria-label="Continue with Google">
+                <svg class="social-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.8-2.4 3.66v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.15z"/>
+                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.24v3.15C3.26 21.4 7.33 24 12 24z"/>
+                    <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.24C.45 8.16 0 9.98 0 12c0 2.02.45 3.84 1.24 5.42l4.04-3.15z"/>
+                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.6 1.24 6.58l4.04 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
+                </svg>
+                <span>Continue with Google</span>
+            </button>
+
+            <button type="button" class="social-login-btn whatsapp-btn" onclick="openWhatsAppModal()" aria-label="Sign in with WhatsApp">
+                <svg class="social-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                    <path fill="#25D366" d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2z"/>
+                    <path fill="#FFF" d="M17.52 14.33c-.22-.11-1.3-.64-1.5-.72-.2-.07-.35-.11-.5.11-.15.22-.57.72-.7.87-.13.15-.26.17-.48.06-.22-.11-.93-.34-1.77-1.09-.65-.58-1.09-1.3-1.22-1.52-.13-.22-.01-.34.1-.45.1-.1.22-.26.33-.39.11-.13.15-.22.22-.37.07-.15.04-.28-.02-.39-.06-.11-.5-1.21-.69-1.66-.18-.43-.37-.37-.5-.38l-.43-.01c-.15 0-.39.06-.59.28-.2.22-.78.76-.78 1.85 0 1.09.79 2.14.9 2.29.11.15 1.56 2.38 3.79 3.34.53.23.94.37 1.26.47.53.17 1.02.15 1.4.09.43-.06 1.3-.53 1.48-1.05.18-.51.18-.95.13-1.05-.05-.09-.2-.15-.42-.26z"/>
+                </svg>
+                <span>Sign in with WhatsApp</span>
+            </button>
+        </div>
+
+        <div class="social-divider">
+            <span>or continue with email</span>
+        </div>
+
+        <form method="POST" action="{% url 'login' %}" class="login-form">
+            {% csrf_token %}
+
+            <input type="hidden" name="next" value="{{ next }}">
+
+            <div class="login-field">
+                <label for="login-email">EMAIL ADDRESS</label>
+                <input
+                    type="email"
+                    id="login-email"
+                    name="email"
+                    placeholder="name@example.com"
+                    value="{{ request.POST.email|default:'' }}"
+                    autocomplete="email"
+                    required
+                >
+            </div>
+
+            <div class="login-field">
+                <div class="login-field-header">
+                    <label for="login-password">PASSWORD</label>
+                </div>
+                <div class="login-password-wrapper">
+                    <input
+                        type="password"
+                        id="login-password"
+                        name="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                    >
+                    <button
+                        type="button"
+                        class="password-toggle-btn"
+                        onclick="togglePasswordVisibility('login-password', this)"
+                        aria-label="Toggle password visibility"
+                    >
+                        <span class="eye-icon" aria-hidden="true">👁</span>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="login-submit">
+                <span>SIGN IN TO YOUR ACCOUNT</span>
+                <span aria-hidden="true">→</span>
+            </button>
+        </form>
+
+        <div class="login-register">
+            New to VASTRAM?
+            <a href="{% url 'register' %}">Create an account</a>
+        </div>
+
+        <div class="login-footer">
+            <span>TIMELESS STYLE.<br>PERSONAL TO YOU.</span>
+            <a href="{% url 'home' %}">BACK TO HOME ↗</a>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- GOOGLE AUTH MODAL (GOOGLE IDENTITY SERVICES) -->
+<div id="google-auth-modal" class="auth-modal-overlay" onclick="handleModalBackdropClick(event, 'google-auth-modal')">
+    <div class="auth-modal-card" role="dialog" aria-modal="true" aria-labelledby="google-modal-title">
+        <button type="button" class="auth-modal-close" onclick="closeGoogleModal()" aria-label="Close modal">&times;</button>
+        <div class="auth-modal-icon">
+            <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true">
+                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.8-2.4 3.66v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.15z"/>
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.24v3.15C3.26 21.4 7.33 24 12 24z"/>
+                <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.24C.45 8.16 0 9.98 0 12c0 2.02.45 3.84 1.24 5.42l4.04-3.15z"/>
+                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.6 1.24 6.58l4.04 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
+            </svg>
+        </div>
+        <h3 id="google-modal-title">Sign in with Google</h3>
+
+        {% if google_signin_enabled %}
+            <p>Select your verified Google account below for secure sign-in to VASTRAM Studios.</p>
+
+            <form method="POST" action="{% url 'google_login' %}" id="google-token-form">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ next }}">
+                <input type="hidden" name="credential" id="google-credential-input" value="">
+            </form>
+
+            <div id="google-gsi-button" style="display:flex; justify-content:center; margin:16px 0;"></div>
+
+            <div class="auth-demo-banner">
+                🔒 Verified directly via Google Identity Services. No separate password needed.
+            </div>
+        {% else %}
+            <p>Google Sign-In requires a Google OAuth <code>GOOGLE_CLIENT_ID</code> configured in your <code>.env</code> file before Google accounts can be verified on this server.</p>
+
+            <button type="button" class="auth-modal-btn whatsapp-green-btn" onclick="closeGoogleModal(); openWhatsAppModal();" style="margin-bottom:10px;">
+                <span>Sign in with WhatsApp Instead</span>
+                <span aria-hidden="true">→</span>
+            </button>
+
+            <div class="auth-demo-banner">
+                ⚙️ Add <code>GOOGLE_CLIENT_ID=...apps.googleusercontent.com</code> to <code>.env</code> and restart the server to activate Google Sign-In.
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% if google_signin_enabled %}
+<script src="https://accounts.google.com/gsi/client" async defer onload="initVastramGoogleAuth()"></script>
+{% endif %}
+
+<!-- WHATSAPP AUTH MODAL -->
+<div id="whatsapp-auth-modal" class="auth-modal-overlay" onclick="handleModalBackdropClick(event, 'whatsapp-auth-modal')">
+    <div class="auth-modal-card" role="dialog" aria-modal="true" aria-labelledby="whatsapp-modal-title">
+        <button type="button" class="auth-modal-close" onclick="closeWhatsAppModal()" aria-label="Close modal">&times;</button>
+        <div class="auth-modal-icon">
+            <svg viewBox="0 0 24 24" width="42" height="42" aria-hidden="true">
+                <path fill="#25D366" d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2z"/>
+                <path fill="#FFF" d="M17.52 14.33c-.22-.11-1.3-.64-1.5-.72-.2-.07-.35-.11-.5.11-.15.22-.57.72-.7.87-.13.15-.26.17-.48.06-.22-.11-.93-.34-1.77-1.09-.65-.58-1.09-1.3-1.22-1.52-.13-.22-.01-.34.1-.45.1-.1.22-.26.33-.39.11-.13.15-.22.22-.37.07-.15.04-.28-.02-.39-.06-.11-.5-1.21-.69-1.66-.18-.43-.37-.37-.5-.38l-.43-.01c-.15 0-.39.06-.59.28-.2.22-.78.76-.78 1.85 0 1.09.79 2.14.9 2.29.11.15 1.56 2.38 3.79 3.34.53.23.94.37 1.26.47.53.17 1.02.15 1.4.09.43-.06 1.3-.53 1.48-1.05.18-.51.18-.95.13-1.05-.05-.09-.2-.15-.42-.26z"/>
+            </svg>
+        </div>
+        <h3 id="whatsapp-modal-title">Sign in with WhatsApp</h3>
+        <p id="whatsapp-modal-desc">Enter your WhatsApp mobile number to receive a secure instant verification code.</p>
+
+        <div id="whatsapp-modal-error" class="auth-modal-error"></div>
+
+        <!-- STEP 1: ENTER PHONE -->
+        <div id="wa-step-phone">
+            <input
+                type="tel"
+                id="wa-phone-input"
+                class="auth-modal-input"
+                placeholder="Mobile Number (e.g. 9876543210)"
+                autocomplete="tel"
+            >
+            <button type="button" class="auth-modal-btn whatsapp-green-btn" id="wa-send-btn" onclick="sendWhatsAppOtp()">
+                <span>Send WhatsApp Code</span>
+                <span aria-hidden="true">→</span>
+            </button>
+        </div>
+
+        <!-- STEP 2: ENTER OTP -->
+        <div id="wa-step-otp" style="display: none;">
+            <input
+                type="text"
+                id="wa-otp-input"
+                class="auth-modal-input"
+                placeholder="Enter 6-digit code"
+                maxlength="6"
+                inputmode="numeric"
+            >
+            <button type="button" class="auth-modal-btn whatsapp-green-btn" id="wa-verify-btn" onclick="verifyWhatsAppOtp()">
+                <span>Verify &amp; Sign In</span>
+                <span aria-hidden="true">→</span>
+            </button>
+            <div style="margin-top: 14px;">
+                <button type="button" onclick="resetWhatsAppStep()" style="background:none;border:none;color:#7A5E4E;font-size:11px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;text-decoration:underline;">
+                    ← Change Phone Number
+                </button>
+            </div>
+        </div>
+
+        <div id="wa-demo-banner" class="auth-demo-banner">
+            💬 Seamless WhatsApp sign in with instant OTP verification.
+        </div>
+    </div>
+</div>
+
+<script>
+function togglePasswordVisibility(inputId, btn) {
+    var input = document.getElementById(inputId);
+    if (!input) return;
+    if (input.type === "password") {
+        input.type = "text";
+        btn.classList.add("active");
+        btn.setAttribute("aria-label", "Hide password");
+    } else {
+        input.type = "password";
+        btn.classList.remove("active");
+        btn.setAttribute("aria-label", "Show password");
+    }
+}
+
+var vastramGoogleInitialized = false;
+
+function initVastramGoogleAuth() {
+    if (vastramGoogleInitialized) return;
+    var clientId = "{{ google_client_id|default:''|escapejs }}";
+    var btnContainer = document.getElementById("google-gsi-button");
+    if (!clientId || !btnContainer || typeof google === "undefined" || !google.accounts || !google.accounts.id) {
+        return;
+    }
+    google.accounts.id.initialize({
+        client_id: clientId,
+        callback: handleGoogleCredentialResponse
+    });
+    google.accounts.id.renderButton(btnContainer, {
+        theme: "outline",
+        size: "large",
+        width: 280,
+        text: "continue_with"
+    });
+    vastramGoogleInitialized = true;
+}
+
+function handleGoogleCredentialResponse(response) {
+    if (!response || !response.credential) return;
+    var credInput = document.getElementById("google-credential-input");
+    var form = document.getElementById("google-token-form");
+    if (credInput && form) {
+        credInput.value = response.credential;
+        form.submit();
+    }
+}
+
+function openGoogleModal() {
+    var modal = document.getElementById("google-auth-modal");
+    if (modal) {
+        modal.classList.add("active");
+        initVastramGoogleAuth();
+    }
+}
+
+function closeGoogleModal() {
+    var modal = document.getElementById("google-auth-modal");
+    if (modal) modal.classList.remove("active");
+}
+
+function openWhatsAppModal() {
+    var modal = document.getElementById("whatsapp-auth-modal");
+    if (modal) {
+        modal.classList.add("active");
+        resetWhatsAppStep();
+        setTimeout(function() {
+            var input = document.getElementById("wa-phone-input");
+            if (input) input.focus();
+        }, 100);
+    }
+}
+
+function closeWhatsAppModal() {
+    var modal = document.getElementById("whatsapp-auth-modal");
+    if (modal) modal.classList.remove("active");
+}
+
+function handleModalBackdropClick(event, modalId) {
+    if (event.target && event.target.id === modalId) {
+        if (modalId === "google-auth-modal") closeGoogleModal();
+        if (modalId === "whatsapp-auth-modal") closeWhatsAppModal();
+    }
+}
+
+function resetWhatsAppStep() {
+    var phoneStep = document.getElementById("wa-step-phone");
+    var otpStep = document.getElementById("wa-step-otp");
+    var errorEl = document.getElementById("whatsapp-modal-error");
+    var descEl = document.getElementById("whatsapp-modal-desc");
+    var bannerEl = document.getElementById("wa-demo-banner");
+
+    if (phoneStep) phoneStep.style.display = "block";
+    if (otpStep) otpStep.style.display = "none";
+    if (errorEl) {
+        errorEl.style.display = "none";
+        errorEl.textContent = "";
+    }
+    if (descEl) {
+        descEl.textContent = "Enter your WhatsApp mobile number to receive a secure instant verification code.";
+    }
+    if (bannerEl) {
+        bannerEl.innerHTML = "💬 Seamless WhatsApp sign in with instant OTP verification.";
+    }
+}
+
+function showWhatsAppError(msg) {
+    var errorEl = document.getElementById("whatsapp-modal-error");
+    if (errorEl) {
+        errorEl.textContent = msg;
+        errorEl.style.display = "block";
+    }
+}
+
+function getCsrfToken() {
+    var csrfInput = document.querySelector("[name=csrfmiddlewaretoken]");
+    return csrfInput ? csrfInput.value : "";
+}
+
+var currentWhatsAppPhone = "";
+
+function sendWhatsAppOtp() {
+    var phoneInput = document.getElementById("wa-phone-input");
+    var phone = phoneInput ? phoneInput.value.trim() : "";
+    var errorEl = document.getElementById("whatsapp-modal-error");
+    var sendBtn = document.getElementById("wa-send-btn");
+
+    if (errorEl) errorEl.style.display = "none";
+
+    if (!phone || phone.replace(/\D/g, "").length < 10) {
+        showWhatsAppError("Please enter a valid 10-digit mobile number.");
+        return;
+    }
+
+    if (sendBtn) {
+        sendBtn.disabled = true;
+        sendBtn.textContent = "Sending code...";
+    }
+
+    var formData = new FormData();
+    formData.append("action", "send_otp");
+    formData.append("phone", phone);
+    formData.append("csrfmiddlewaretoken", getCsrfToken());
+
+    fetch("{% url 'whatsapp_login' %}", {
+        method: "POST",
+        body: formData,
+        headers: {
+            "X-Requested-With": "XMLHttpRequest"
+        }
+    })
+    .then(function(res) { return res.json().then(function(data) { return { ok: res.ok, data: data }; }); })
+    .then(function(result) {
+        if (sendBtn) {
+            sendBtn.disabled = false;
+            sendBtn.innerHTML = '<span>Send WhatsApp Code</span> <span aria-hidden="true">→</span>';
+        }
+        if (!result.ok || result.data.status !== "success") {
+            showWhatsAppError(result.data.message || "Unable to send verification code. Please try again.");
+            return;
+        }
+
+        currentWhatsAppPhone = result.data.phone;
+        var phoneStep = document.getElementById("wa-step-phone");
+        var otpStep = document.getElementById("wa-step-otp");
+        var descEl = document.getElementById("whatsapp-modal-desc");
+        var bannerEl = document.getElementById("wa-demo-banner");
+        var otpInput = document.getElementById("wa-otp-input");
+
+        if (phoneStep) phoneStep.style.display = "none";
+        if (otpStep) otpStep.style.display = "block";
+        if (descEl) {
+            descEl.textContent = "Enter the 6-digit code sent to WhatsApp (+" + currentWhatsAppPhone + "):";
+        }
+        if (bannerEl && result.data.demo_otp) {
+            bannerEl.innerHTML = "⚡ <strong>Demo Mode:</strong> Your verification code is <strong>" + result.data.demo_otp + "</strong> (auto-filled for testing).";
+        }
+        if (otpInput) {
+            otpInput.value = result.data.demo_otp || "";
+            otpInput.focus();
+        }
+    })
+    .catch(function(err) {
+        if (sendBtn) {
+            sendBtn.disabled = false;
+            sendBtn.innerHTML = '<span>Send WhatsApp Code</span> <span aria-hidden="true">→</span>';
+        }
+        showWhatsAppError("Network error. Please try again.");
+    });
+}
+
+function verifyWhatsAppOtp() {
+    var otpInput = document.getElementById("wa-otp-input");
+    var otp = otpInput ? otpInput.value.trim() : "";
+    var verifyBtn = document.getElementById("wa-verify-btn");
+    var errorEl = document.getElementById("whatsapp-modal-error");
+
+    if (errorEl) errorEl.style.display = "none";
+
+    if (!otp || otp.length < 4) {
+        showWhatsAppError("Please enter the 6-digit verification code.");
+        return;
+    }
+
+    if (verifyBtn) {
+        verifyBtn.disabled = true;
+        verifyBtn.textContent = "Verifying...";
+    }
+
+    var formData = new FormData();
+    formData.append("action", "verify_otp");
+    formData.append("phone", currentWhatsAppPhone);
+    formData.append("otp", otp);
+    formData.append("next", "{{ next }}");
+    formData.append("csrfmiddlewaretoken", getCsrfToken());
+
+    fetch("{% url 'whatsapp_login' %}", {
+        method: "POST",
+        body: formData,
+        headers: {
+            "X-Requested-With": "XMLHttpRequest"
+        }
+    })
+    .then(function(res) { return res.json().then(function(data) { return { ok: res.ok, data: data }; }); })
+    .then(function(result) {
+        if (verifyBtn) {
+            verifyBtn.disabled = false;
+            verifyBtn.innerHTML = '<span>Verify & Sign In</span> <span aria-hidden="true">→</span>';
+        }
+        if (!result.ok || result.data.status !== "success") {
+            showWhatsAppError(result.data.message || "Verification failed. Please check the code and try again.");
+            return;
+        }
+
+        window.location.href = result.data.redirect_url || "/account/";
+    })
+    .catch(function(err) {
+        if (verifyBtn) {
+            verifyBtn.disabled = false;
+            verifyBtn.innerHTML = '<span>Verify & Sign In</span> <span aria-hidden="true">→</span>';
+        }
+        showWhatsAppError("Network error. Please try again.");
+    });
+}
+
+document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape") {
+        closeGoogleModal();
+        closeWhatsAppModal();
+    }
+});
+</script>
+
+{% endblock %}

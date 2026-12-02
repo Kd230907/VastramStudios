@@ -1,0 +1,461 @@
+{% extends "store/base.html" %}
+{% load static %}
+
+{% block title %}Track Order | Vastram Studios{% endblock %}
+
+{% block extra_head %}
+<style>
+.vastram-track-page {
+    background: #FBF5EE;
+    color: #2E1A11;
+    padding: 60px 5% 100px;
+    min-height: 75vh;
+}
+.vastram-track-container {
+    max-width: 900px;
+    margin: 0 auto;
+}
+.vastram-track-header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+.vastram-track-kicker {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #B06A47;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+.vastram-track-header h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(28px, 4vw, 38px);
+    font-weight: 400;
+    letter-spacing: 1.5px;
+    margin: 0 0 12px;
+}
+.vastram-track-header p {
+    color: #7a6e65;
+    font-size: 14px;
+    max-width: 580px;
+    margin: 0 auto;
+    line-height: 1.6;
+}
+.vastram-track-card {
+    background: #FFFDF9;
+    border: 1px solid #E6D5C3;
+    padding: 34px;
+    box-shadow: 0 12px 36px rgba(36, 32, 29, 0.04);
+    margin-bottom: 30px;
+}
+.vastram-track-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 16px;
+    align-items: end;
+}
+@media (max-width: 720px) {
+    .vastram-track-form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+.vastram-track-field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #4a3e35;
+    margin-bottom: 8px;
+}
+.vastram-track-field input {
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid #DFCBB6;
+    background: #FBF5EE;
+    color: #2E1A11;
+    font-size: 14px;
+    font-family: inherit;
+    box-sizing: border-box;
+    outline: none;
+    transition: border-color 0.2s;
+}
+.vastram-track-field input:focus {
+    border-color: #B06A47;
+    background: #FFFDF9;
+}
+.vastram-track-btn {
+    padding: 14px 28px;
+    border: 1px solid #2E1A11;
+    background: #2E1A11;
+    color: #FFFDF9;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.25s;
+    height: 48px;
+    white-space: nowrap;
+}
+.vastram-track-btn:hover {
+    background: #B06A47;
+    border-color: #B06A47;
+}
+.vastram-track-error {
+    background: #fdf2f2;
+    border: 1px solid #f3c2c2;
+    color: #922b2b;
+    padding: 14px 18px;
+    font-size: 13px;
+    margin-bottom: 24px;
+    border-radius: 2px;
+}
+
+/* TIMELINE PROGRESSION STEPPER */
+.vastram-timeline {
+    margin: 32px 0 28px;
+    padding: 20px 0;
+}
+.vastram-steps-wrapper {
+    display: flex;
+    justify-content: space-between;
+    position: relative;
+}
+.vastram-steps-bar {
+    position: absolute;
+    top: 20px;
+    left: 40px;
+    right: 40px;
+    height: 3px;
+    background: #e6dcce;
+    z-index: 1;
+}
+.vastram-steps-progress {
+    height: 100%;
+    background: #B06A47;
+    transition: width 0.4s ease;
+}
+.vastram-step-node {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.vastram-step-circle {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #FFFDF9;
+    border: 2px solid #DFCBB6;
+    color: #7A5E4E;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    transition: all 0.3s;
+}
+.vastram-step-node.completed .vastram-step-circle {
+    background: #B06A47;
+    border-color: #B06A47;
+    color: #ffffff;
+}
+.vastram-step-node.active .vastram-step-circle {
+    background: #2E1A11;
+    border-color: #B06A47;
+    color: #ffffff;
+    box-shadow: 0 0 0 5px rgba(166, 106, 69, 0.2);
+}
+.vastram-step-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: #7A5E4E;
+    margin-bottom: 4px;
+}
+.vastram-step-node.completed .vastram-step-label,
+.vastram-step-node.active .vastram-step-label {
+    color: #2E1A11;
+}
+.vastram-step-desc {
+    font-size: 11px;
+    color: #998c81;
+}
+@media (max-width: 600px) {
+    .vastram-steps-wrapper {
+        flex-direction: column;
+        gap: 22px;
+    }
+    .vastram-steps-bar {
+        display: none;
+    }
+    .vastram-step-node {
+        flex-direction: row;
+        gap: 14px;
+        text-align: left;
+    }
+    .vastram-step-circle {
+        margin-bottom: 0;
+        flex-shrink: 0;
+    }
+}
+
+/* COURIER & LOGISTICS DETAILS */
+.vastram-courier-box {
+    background: #f7f1e7;
+    border: 1px solid #e2d5c3;
+    padding: 22px 24px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 18px;
+    margin-bottom: 28px;
+}
+.vastram-courier-item span {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    color: #7A5E4E;
+    margin-bottom: 4px;
+    font-weight: 600;
+}
+.vastram-courier-item strong {
+    font-size: 14px;
+    color: #2E1A11;
+}
+
+/* ORDER ITEMS */
+.vastram-track-items h3 {
+    font-family: Georgia, serif;
+    font-size: 18px;
+    font-weight: 400;
+    margin: 24px 0 16px;
+    border-bottom: 1px solid #eee2d4;
+    padding-bottom: 10px;
+}
+.vastram-track-item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px dashed #eee2d4;
+}
+.vastram-track-item-row:last-child {
+    border-bottom: none;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="vastram-track-page">
+    <div class="vastram-track-container">
+
+        <div class="vastram-track-header">
+            <p class="vastram-track-kicker">VASTRAM ATELIER CONCIERGE</p>
+            <h1>TRACK YOUR ORDER</h1>
+            <p>
+                Follow the journey of your bespoke piece from our master artisans to your doorstep.
+                Enter your Order Reference Number along with your registered Email or Phone.
+            </p>
+        </div>
+
+        {% if error_msg %}
+            <div class="vastram-track-error">
+                {{ error_msg }}
+            </div>
+        {% endif %}
+
+        <!-- LOOKUP FORM -->
+        <div class="vastram-track-card">
+            <form method="GET" action="{% url 'track_order_public' %}" class="vastram-track-form-grid">
+                <div class="vastram-track-field">
+                    <label for="order_id">Order Reference #</label>
+                    <input
+                        type="text"
+                        name="order_id"
+                        id="order_id"
+                        placeholder="e.g. 104"
+                        value="{{ order_id_input|default:'' }}"
+                        required
+                    >
+                </div>
+                <div class="vastram-track-field">
+                    <label for="contact">Email or 10-Digit Mobile</label>
+                    <input
+                        type="text"
+                        name="contact"
+                        id="contact"
+                        placeholder="e.g. name@example.com or 9876543210"
+                        value="{{ contact_input|default:'' }}"
+                        required
+                    >
+                </div>
+                <button type="submit" class="vastram-track-btn">
+                    Track Order
+                </button>
+            </form>
+        </div>
+
+        <!-- TRACKING RESULT -->
+        {% if order %}
+            <div class="vastram-track-card">
+
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; border-bottom:1px solid #EDE0D1; padding-bottom:18px;">
+                    <div>
+                        <span style="font-size:10px; letter-spacing:2px; text-transform:uppercase; color:#B06A47; font-weight:700;">
+                            AUTHENTICATED VASTRAM ORDER
+                        </span>
+                        <h2 style="font-family:Georgia,serif; font-size:24px; font-weight:400; margin:4px 0 0;">
+                            Order #{{ order.id }}
+                        </h2>
+                        <small style="color:#7A5E4E;">Placed on {{ order.created_at|date:"d M Y, h:i A" }}</small>
+                    </div>
+
+                    <div>
+                        <span class="order-status-pill status-{{ order.status }}">
+                            {{ order.get_status_display }}
+                        </span>
+                    </div>
+                </div>
+
+                <!-- PROGRESS TIMELINE -->
+                <div class="vastram-timeline">
+                    {% if order.status == "cancelled" %}
+                        <div style="background:#fdf2f2; border:1px solid #f3c2c2; color:#922b2b; padding:18px; text-align:center;">
+                            <strong>This order was cancelled on {{ order.cancelled_at|date:"d M Y"|default:order.updated_at|date:"d M Y" }}.</strong>
+                            {% if order.cancel_reason %}
+                                <p style="margin:6px 0 0; font-size:13px;">Reason: {{ order.cancel_reason }}</p>
+                            {% endif %}
+                        </div>
+                    {% else %}
+                        <div class="vastram-steps-wrapper">
+                            <div class="vastram-steps-bar">
+                                <div class="vastram-steps-progress" style="width:
+                                    {% if order.tracking_step == 1 %}0%
+                                    {% elif order.tracking_step == 2 %}33%
+                                    {% elif order.tracking_step == 3 %}66%
+                                    {% elif order.tracking_step >= 4 %}100%
+                                    {% else %}0%{% endif %};">
+                                </div>
+                            </div>
+
+                            <!-- STEP 1 -->
+                            <div class="vastram-step-node {% if order.tracking_step > 1 %}completed{% elif order.tracking_step == 1 %}active{% endif %}">
+                                <div class="vastram-step-circle">
+                                    {% if order.tracking_step > 1 %}✓{% else %}1{% endif %}
+                                </div>
+                                <span class="vastram-step-label">Order Placed</span>
+                                <span class="vastram-step-desc">{{ order.created_at|date:"d M" }}</span>
+                            </div>
+
+                            <!-- STEP 2 -->
+                            <div class="vastram-step-node {% if order.tracking_step > 2 %}completed{% elif order.tracking_step == 2 %}active{% endif %}">
+                                <div class="vastram-step-circle">
+                                    {% if order.tracking_step > 2 %}✓{% else %}2{% endif %}
+                                </div>
+                                <span class="vastram-step-label">Confirmed &amp; Tailored</span>
+                                <span class="vastram-step-desc">Quality Passed</span>
+                            </div>
+
+                            <!-- STEP 3 -->
+                            <div class="vastram-step-node {% if order.tracking_step > 3 %}completed{% elif order.tracking_step == 3 %}active{% endif %}">
+                                <div class="vastram-step-circle">
+                                    {% if order.tracking_step > 3 %}✓{% else %}3{% endif %}
+                                </div>
+                                <span class="vastram-step-label">Dispatched</span>
+                                <span class="vastram-step-desc">
+                                    {% if order.carrier %}{{ order.carrier }}{% else %}Express Air{% endif %}
+                                </span>
+                            </div>
+
+                            <!-- STEP 4 -->
+                            <div class="vastram-step-node {% if order.tracking_step >= 4 %}completed active{% endif %}">
+                                <div class="vastram-step-circle">
+                                    {% if order.tracking_step >= 4 %}✓{% else %}4{% endif %}
+                                </div>
+                                <span class="vastram-step-label">Delivered</span>
+                                <span class="vastram-step-desc">
+                                    {% if order.delivered_at %}{{ order.delivered_at|date:"d M" }}{% else %}At Doorstep{% endif %}
+                                </span>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- COURIER & DESTINATION DETAILS -->
+                <div class="vastram-courier-box">
+                    <div class="vastram-courier-item">
+                        <span>Courier Partner</span>
+                        <strong>{{ order.carrier|default:"Vastram Atelier Express Logistics" }}</strong>
+                    </div>
+
+                    <div class="vastram-courier-item">
+                        <span>Tracking / AWB Number</span>
+                        <strong>{{ order.tracking_number|default:"Generated Upon Dispatch" }}</strong>
+                    </div>
+
+                    <div class="vastram-courier-item">
+                        <span>Estimated Delivery</span>
+                        <strong>
+                            {% if order.estimated_delivery %}
+                                {{ order.estimated_delivery|date:"l, d M Y" }}
+                            {% else %}
+                                3–5 Business Days
+                            {% endif %}
+                        </strong>
+                    </div>
+
+                    <div class="vastram-courier-item">
+                        <span>Delivery Destination</span>
+                        <strong>{{ order.city }}, {{ order.state }} - {{ order.postal_code }}</strong>
+                    </div>
+
+                    <div class="vastram-courier-item">
+                        <span>Contact Info</span>
+                        <strong>{{ order.masked_phone }} · {{ order.masked_email }}</strong>
+                    </div>
+
+                    <div class="vastram-courier-item">
+                        <span>Total Paid</span>
+                        <strong>₹{{ order.total_amount|floatformat:2 }} ({{ order.get_payment_method_display }})</strong>
+                    </div>
+                </div>
+
+                <!-- PURCHASED ITEMS SUMMARY -->
+                <div class="vastram-track-items">
+                    <h3>Curated Items in This Order ({{ order.items.count }})</h3>
+                    {% for item in order.items.all %}
+                        <div class="vastram-track-item-row">
+                            <div>
+                                <strong style="font-size:14px; font-family:Georgia,serif;">{{ item.product_name }}</strong>
+                                <div style="font-size:12px; color:#7A5E4E; margin-top:3px;">
+                                    Qty: {{ item.quantity }}
+                                    {% if item.size %} · Size: {{ item.size }}{% endif %}
+                                    {% if item.color %} · Color: {{ item.color }}{% endif %}
+                                </div>
+                            </div>
+                            <div style="text-align:right;">
+                                <strong>₹{{ item.line_total|floatformat:2 }}</strong>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+            </div>
+        {% elif searched and not error_msg %}
+            <div class="vastram-track-card" style="text-align:center; padding:50px 30px;">
+                <p style="color:#7a6e65; font-size:14px;">
+                    Please check that your Order Reference Number matches the email or mobile phone used when ordering.
+                </p>
+            </div>
+        {% endif %}
+
+    </div>
+</section>
+{% endblock %}

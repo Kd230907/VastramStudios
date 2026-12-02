@@ -1,0 +1,247 @@
+
+{% extends "store/base.html" %}
+{% load static %}
+
+{% block title %}Checkout | VastramStudios{% endblock %}
+
+{% block content %}
+
+<section class="checkout-page">
+    <div class="checkout-container">
+
+        <div class="checkout-heading">
+            <p class="checkout-eyebrow">VASTRAMSTUDIOS</p>
+            <h1>CHECKOUT</h1>
+            <p>Complete your details for a seamless delivery.</p>
+        </div>
+
+        {% if messages %}
+            <div class="checkout-messages">
+                {% for message in messages %}
+                    <p class="checkout-message">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="checkout-layout">
+
+            <div class="checkout-form-section">
+                <h2>DELIVERY INFORMATION</h2>
+
+                <form method="POST" action="{% url 'checkout' %}">
+                    {% csrf_token %}
+
+                    {% if request.user.is_authenticated and saved_addresses %}
+                        <div class="checkout-field">
+                            <label for="saved_address">Use a saved address</label>
+                            <select id="saved_address" name="saved_address">
+                                <option value="">Enter a new address</option>
+                                {% for saved in saved_addresses %}
+                                    <option
+                                        value="{{ saved.id }}"
+                                        {% if initial.address and initial.address == saved.address_line1 and initial.city == saved.city %}selected{% endif %}
+                                    >
+                                        {{ saved.full_name }} — {{ saved.city }}, {{ saved.postal_code }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            <small>Selecting a saved address fills the fields below.</small>
+                        </div>
+                    {% endif %}
+
+                    <div class="checkout-field">
+                        <label for="full_name">Full Name *</label>
+                        <input type="text" id="full_name" name="full_name"
+                               autocomplete="name"
+                               value="{% firstof request.POST.full_name initial.full_name '' %}"
+                               required>
+                    </div>
+
+                    <div class="checkout-field">
+                        <label for="email">Email Address *</label>
+                        <input type="email" id="email" name="email"
+                               autocomplete="email"
+                               value="{% firstof request.POST.email initial.email '' %}"
+                               required>
+                    </div>
+
+                    <div class="checkout-field">
+                        <label for="phone">Phone Number *</label>
+                        <input type="tel" id="phone" name="phone"
+                               autocomplete="tel" inputmode="numeric"
+                               pattern="[0-9]{10}" maxlength="10"
+                               value="{% firstof request.POST.phone initial.phone '' %}"
+                               placeholder="10-digit mobile number" required>
+                    </div>
+
+                    <div class="checkout-field">
+                        <label for="address">House/Flat, Street, Area *</label>
+                        <textarea id="address" name="address" rows="3"
+                                  autocomplete="street-address"
+                                  required>{% firstof request.POST.address initial.address '' %}</textarea>
+                    </div>
+
+                    <div class="checkout-field-row">
+                        <div class="checkout-field">
+                            <label for="city">City *</label>
+                            <input type="text" id="city" name="city"
+                                   autocomplete="address-level2"
+                                   value="{% firstof request.POST.city initial.city '' %}"
+                                   required>
+                        </div>
+
+                        <div class="checkout-field">
+                            <label for="state">State *</label>
+                            <input type="text" id="state" name="state"
+                                   autocomplete="address-level1"
+                                   value="{% firstof request.POST.state initial.state '' %}"
+                                   required>
+                        </div>
+                    </div>
+
+                    <div class="checkout-field">
+                        <label for="postal_code">PIN Code *</label>
+                        <input type="text" id="postal_code" name="postal_code"
+                               autocomplete="postal-code" inputmode="numeric"
+                               pattern="[0-9]{6}" maxlength="6"
+                               value="{% firstof request.POST.postal_code initial.postal_code '' %}"
+                               placeholder="6-digit PIN code" required>
+                    </div>
+
+                    <div class="checkout-field">
+                        <label for="notes">Order Notes (Optional)</label>
+                        <textarea id="notes" name="notes" rows="3"
+                                  placeholder="Any delivery instructions?">{% firstof request.POST.notes '' %}</textarea>
+                    </div>
+
+                    {% if request.user.is_authenticated %}
+                        <div class="checkout-field">
+                            <label>
+                                <input type="checkbox" name="save_address" value="yes">
+                                Save this address to my account
+                            </label>
+                        </div>
+                    {% else %}
+                        <p>
+                            <a href="{% url 'login' %}?next={% url 'checkout' %}">
+                                Log in
+                            </a>
+                            to save addresses and view your order history.
+                        </p>
+                    {% endif %}
+
+                    <div class="payment-method-box">
+                        <h3>PAYMENT METHOD</h3>
+                        <label class="cod-option">
+                            <input type="radio" name="payment_method" value="COD" checked>
+                            <span>
+                                <strong>Cash on Delivery</strong>
+                                <small>Pay when your order arrives.</small>
+                            </span>
+                        </label>
+                        <label class="cod-option" style="margin-top:10px;">
+                            <input type="radio" name="payment_method" value="UPI">
+                            <span>
+                                <strong>UPI Instant Pay</strong>
+                                <small>Google Pay, PhonePe, Paytm or any UPI ID.</small>
+                            </span>
+                        </label>
+                        <label class="cod-option" style="margin-top:10px;">
+                            <input type="radio" name="payment_method" value="CARD">
+                            <span>
+                                <strong>Credit / Debit Card</strong>
+                                <small>Visa, Mastercard &amp; RuPay supported.</small>
+                            </span>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="checkout-place-order">
+                        PLACE ORDER · ₹{{ cart_total|floatformat:0 }}
+                    </button>
+
+                    <a href="{% url 'cart' %}" class="checkout-back-link">
+                        ← Return to Shopping Bag
+                    </a>
+                </form>
+            </div>
+
+            <aside class="checkout-summary">
+                <h2>YOUR ORDER</h2>
+
+                {% for item in cart_items %}
+                    <div class="checkout-product">
+                        <img src="{{ item.product.image }}"
+                             alt="{{ item.product.name }}">
+
+                        <div class="checkout-product-info">
+                            <h3>{{ item.product.name }}</h3>
+                            {% if item.size or item.color %}
+                                <p>
+                                    {% if item.size %}Size: {{ item.size }}{% endif %}
+                                    {% if item.size and item.color %} · {% endif %}
+                                    {% if item.color %}Color: {{ item.color }}{% endif %}
+                                </p>
+                            {% endif %}
+                            <p>Quantity: {{ item.quantity }}</p>
+                            <strong>₹{{ item.item_total|floatformat:2 }}</strong>
+                        </div>
+                    </div>
+                {% endfor %}
+
+                <div class="checkout-summary-row">
+                    <span>Subtotal</span>
+                    <span>₹{{ cart_total|floatformat:2 }}</span>
+                </div>
+
+                <div class="checkout-summary-row">
+                    <span>Shipping</span>
+                    <span>FREE</span>
+                </div>
+
+                <div class="checkout-summary-total">
+                    <span>TOTAL</span>
+                    <strong>₹{{ cart_total|floatformat:2 }}</strong>
+                </div>
+
+                <p class="checkout-summary-note">
+                    Your order will be placed after you submit your details.
+                </p>
+            </aside>
+
+        </div>
+    </div>
+</section>
+
+
+{{ saved_addresses_json|json_script:"saved-addresses-data" }}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const selector = document.getElementById("saved_address");
+    const dataElement = document.getElementById("saved-addresses-data");
+
+    if (!selector || !dataElement) {
+        return;
+    }
+
+    const addresses = JSON.parse(dataElement.textContent);
+
+    selector.addEventListener("change", function () {
+        const item = addresses[this.value];
+
+        if (!item) {
+            return;
+        }
+
+        Object.keys(item).forEach(function (key) {
+            const field = document.getElementById(key);
+
+            if (field) {
+                field.value = item[key];
+            }
+        });
+    });
+});
+</script>
+
+{% endblock %}

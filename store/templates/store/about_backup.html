@@ -1,0 +1,312 @@
+
+{% extends "store/base.html" %}
+{% load static %}
+
+{% block title %}
+About Us | Vastram Studios
+{% endblock %}
+
+{% block content %}
+
+<!-- =====================================================
+     ABOUT HERO — LUXURY FABRIC
+===================================================== -->
+
+<section class="about-hero">
+
+    <div class="about-hero-image">
+        <img
+            src="{% static 'store/images/aboutbg.jpg' %}"
+            alt="Vastram Studios luxury fabric collection"
+        >
+        <div class="about-hero-overlay"></div>
+    </div>
+
+    <div class="about-hero-content">
+        <span class="about-eyebrow">VASTRAM STUDIOS</span>
+
+        <h1>
+            The Art of
+            <em>Elegance</em>
+        </h1>
+
+        <p>
+            Contemporary fashion inspired by timeless
+            Indian craftsmanship.
+        </p>
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     OUR STORY
+===================================================== -->
+
+<section class="about-story">
+
+    <div class="about-story-image">
+        <img
+            src="{% static 'store\images\aboutimage2.jpg' %}"
+            alt="Traditional Indian fashion by Vastram Studios"
+            loading="lazy"
+        >
+    </div>
+
+    <div class="about-story-content">
+
+        <span class="about-eyebrow">OUR STORY</span>
+
+        <h2>
+            Rooted in
+            <em>tradition.</em>
+        </h2>
+
+        <p>
+            Vastram Studios is a contemporary clothing
+            destination where timeless Indian aesthetics
+            meet modern fashion.
+        </p>
+
+        <p>
+            Every collection is thoughtfully curated to
+            bring together refined silhouettes, expressive
+            fabrics and effortless elegance.
+        </p>
+
+        <p>
+            Our philosophy is simple — create clothing that
+            feels beautiful, comfortable and unmistakably
+            yours.
+        </p>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     BRAND PHILOSOPHY — LUXURY FABRIC
+===================================================== -->
+
+<section class="about-statement">
+
+    <div class="about-statement-background">
+        <img
+            src="{% static 'store/images/about-fashion.jpg' %}"
+            alt=""
+            loading="lazy"
+        >
+    </div>
+
+    <div class="about-statement-overlay"></div>
+
+    <div class="about-statement-content">
+
+        <span class="about-eyebrow">
+            THE VASTRAM PHILOSOPHY
+        </span>
+
+        <h2>
+            Fashion should feel
+            <em>personal.</em>
+        </h2>
+
+        <p>
+            We believe clothing is more than what you wear.
+            It is an expression of individuality, culture
+            and confidence.
+        </p>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     WHAT WE BELIEVE — FOUR IMAGE CARDS
+===================================================== -->
+
+<section class="about-values">
+
+    <div class="about-section-heading">
+
+        <span class="about-eyebrow">
+            WHAT WE BELIEVE
+        </span>
+
+        <h2>
+            Designed with
+            <em>intention.</em>
+        </h2>
+
+    </div>
+
+    <div class="about-values-grid">
+
+        <!-- CARD 01 -->
+        <article class="about-value">
+
+            <div class="about-value-image">
+                <img
+                    src="{% static 'store\images\timeless-style.jpg' %}"
+                    alt="Elegant ivory traditional Indian outfit"
+                    loading="lazy"
+                >
+            </div>
+
+            <div class="about-value-number">01</div>
+
+            <h3>Timeless Style</h3>
+
+            <p>
+                Pieces designed to remain elegant beyond
+                seasonal trends.
+            </p>
+
+        </article>
+
+
+        <!-- CARD 02 -->
+        <article class="about-value">
+
+            <div class="about-value-image">
+                <img
+                    src="{% static 'store\images\thoughtful-design.jpg' %}"
+                    alt="Intricate embroidery and traditional craftsmanship"
+                    loading="lazy"
+                >
+            </div>
+
+            <div class="about-value-number">02</div>
+
+            <h3>Thoughtful Design</h3>
+
+            <p>
+                Every silhouette and detail is selected
+                with purpose.
+            </p>
+
+        </article>
+
+
+        <!-- CARD 03 -->
+        <article class="about-value">
+
+            <div class="about-value-image">
+                <img
+                    src="{% static 'store\images\modern-heritage.jpg' %}"
+                    alt="Traditional silk saree with modern elegance"
+                    loading="lazy"
+                >
+            </div>
+
+            <div class="about-value-number">03</div>
+
+            <h3>Modern Heritage</h3>
+
+            <p>
+                A balance between cultural inspiration
+                and contemporary fashion.
+            </p>
+
+        </article>
+
+
+        <!-- CARD 04 -->
+        <article class="about-value">
+
+            <div class="about-value-image">
+                <img
+                    src="{% static 'store\images\your-expression.jpg' %}"
+                    alt="Contemporary Indian ethnic fashion"
+                    loading="lazy"
+                >
+            </div>
+
+            <div class="about-value-number">04</div>
+
+            <h3>Your Expression</h3>
+
+            <p>
+                Fashion created to complement your
+                individual identity.
+            </p>
+
+        </article>
+
+    </div>
+
+</section>
+
+
+
+<!-- =====================================================
+     FASHION BANNER
+===================================================== -->
+
+<section class="about-fashion-banner">
+
+    <img
+        src="{% static 'store\images\banner.png' %}"
+        alt="Vastram Studios traditional Indian fashion collection"
+        loading="lazy"
+    >
+
+    <div class="about-fashion-banner-overlay"></div>
+
+    <div class="about-fashion-banner-content">
+
+        <span class="about-eyebrow">
+            VASTRAM STUDIOS
+        </span>
+
+        <h2>
+            Wear your
+            <em>identity.</em>
+        </h2>
+
+        <a
+            href="{% url 'collections' %}"
+            class="about-button"
+        >
+            Explore Collection
+            <span aria-hidden="true">↗</span>
+        </a>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     FINAL CALL TO ACTION
+===================================================== -->
+
+<section class="about-final">
+
+    <span class="about-eyebrow">
+        DISCOVER VASTRAM
+    </span>
+
+    <h2>
+        Your style.
+        <em>Your story.</em>
+    </h2>
+
+    <p>
+        Discover pieces that reflect your individuality
+        and celebrate your style.
+    </p>
+
+    <a
+        href="{% url 'collections' %}"
+        class="about-final-button"
+    >
+        Shop The Collection
+        <span aria-hidden="true">↗</span>
+    </a>
+
+</section>
+
+{% endblock %}

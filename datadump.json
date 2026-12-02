@@ -1,0 +1,470 @@
+[
+{
+  "model": "store.category",
+  "pk": 1,
+  "fields": {
+    "name": "Jewellery & Accessories",
+    "slug": "jewellery-accessories",
+    "image": "https://images.unsplash.com/photo-1611652022419-a9419f74343d?auto=format&fit=crop&w=900&q=80",
+    "description": "vjenfnnvkennvkneirhwqrfakejtog;amfnkaht3mvsdfnvbdfmn gjwjenrf  wefdangiwerjfdj wehgjair[wskfdshgi4ur[0f  hefih34"
+  }
+},
+{
+  "model": "store.category",
+  "pk": 2,
+  "fields": {
+    "name": "Beauty & Personal Care",
+    "slug": "beauty-personal-care",
+    "image": "https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=900&q=80",
+    "description": "hsdknfiewcskfiue enfiehuksfiwehfs  ashfkdjvdshroewinkjsdbgk"
+  }
+},
+{
+  "model": "store.category",
+  "pk": 3,
+  "fields": {
+    "name": "Sportswear & Activewear",
+    "slug": "sportswear-activewear",
+    "image": "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=900&q=80",
+    "description": "Women wear"
+  }
+},
+{
+  "model": "store.category",
+  "pk": 6,
+  "fields": {
+    "name": "Lingerie & Sleepwear",
+    "slug": "lingerie-sleepwear",
+    "image": "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=80",
+    "description": "Women choli"
+  }
+},
+{
+  "model": "store.category",
+  "pk": 7,
+  "fields": {
+    "name": "Western Wear & Casual Wear",
+    "slug": "western-casual-wear",
+    "image": "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=80",
+    "description": "Western Wear"
+  }
+},
+{
+  "model": "store.category",
+  "pk": 8,
+  "fields": {
+    "name": "Traditional",
+    "slug": "traditional",
+    "image": "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=900&q=80",
+    "description": "Ethnic Wear"
+  }
+},
+{
+  "model": "store.category",
+  "pk": 11,
+  "fields": {
+    "name": "Sarees",
+    "slug": "sarees",
+    "image": "",
+    "description": ""
+  }
+},
+{
+  "model": "store.product",
+  "pk": 1,
+  "fields": {
+    "name": "Royal Red Saree",
+    "category": 8,
+    "subcategory": null,
+    "description": "Elegant traditional saree designed for festive and wedding occasions.",
+    "price": "4999.00",
+    "discount_price": "3999.00",
+    "image": "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1000&q=80",
+    "image_2": "",
+    "image_3": "",
+    "sizes": "Free Size",
+    "colors": "Red, Gold",
+    "stock": 20,
+    "is_new": true,
+    "is_bestseller": true,
+    "is_featured": true,
+    "created_at": "2026-09-30T01:51:11.535Z"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 2,
+  "fields": {
+    "name": "Royal Zari Silk Saree",
+    "category": 8,
+    "subcategory": null,
+    "description": "",
+    "price": "4999.00",
+    "discount_price": null,
+    "image": "",
+    "image_2": "",
+    "image_3": "",
+    "sizes": "",
+    "colors": "",
+    "stock": 10,
+    "is_new": false,
+    "is_bestseller": false,
+    "is_featured": false,
+    "created_at": "2026-11-10T15:57:01.355Z"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 3,
+  "fields": {
+    "name": "Kundan Antique Gold Choker Set",
+    "category": 1,
+    "subcategory": null,
+    "description": "Handcrafted 22K gold-plated choker necklace adorned with uncut kundan stones, emerald beads, and matching statement jhumkas. Perfect pairing for royal sarees and lehengas.",
+    "price": "3499.00",
+    "discount_price": "2999.00",
+    "image": "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=800&q=80",
+    "image_2": "",
+    "image_3": "",
+    "sizes": "Free Size",
+    "colors": "Gold, Emerald",
+    "stock": 15,
+    "is_new": false,
+    "is_bestseller": true,
+    "is_featured": true,
+    "created_at": "2026-11-13T12:49:18.766Z"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 4,
+  "fields": {
+    "name": "Polki Pearl Drop Statement Earrings",
+    "category": 1,
+    "subcategory": null,
+    "description": "Exquisite polki craftsmanship with freshwater baroque pearl drops. Lightweight comfort with regal heirloom aesthetics.",
+    "price": "1899.00",
+    "discount_price": "1599.00",
+    "image": "https://images.unsplash.com/photo-1630019852942-f89202989a59?auto=format&fit=crop&w=800&q=80",
+    "image_2": "",
+    "image_3": "",
+    "sizes": "Standard",
+    "colors": "Gold, Pearl White",
+    "stock": 25,
+    "is_new": false,
+    "is_bestseller": false,
+    "is_featured": true,
+    "created_at": "2026-11-13T12:49:18.778Z"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 5,
+  "fields": {
+    "name": "Embroidered Velvet Potli Clutch",
+    "category": 1,
+    "subcategory": null,
+    "description": "Luxe maroon velvet potli bag with intricate zari and sequin embroidery, tassel drawstrings, and detachable antique chain.",
+    "price": "1499.00",
+    "discount_price": "1199.00",
+    "image": "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=800&q=80",
+    "image_2": "",
+    "image_3": "",
+    "sizes": "One Size",
+    "colors": "Maroon, Gold",
+    "stock": 18,
+    "is_new": false,
+    "is_bestseller": true,
+    "is_featured": false,
+    "created_at": "2026-11-13T12:49:18.787Z"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 6,
+  "fields": {
+    "name": "Kumkumadi 24K Gold Radiance Facial Oil",
+    "category": 2,
+    "subcategory": null,
+    "description": "Miraculous Ayurvedic night treatment infused with pure saffron (kesar), 24K gold flakes, and lotus extracts for luminous glowing skin.",
+    "price": "1999.00",
+    "discount_price": "1699.00",
+    "image": "https://images.unsplash.com/photo-1608248597359-009772c35a83?auto=format&fit=crop&w=800&q=80",
+    "image_2": "",
+    "image_3": "",
+    "sizes": "30ml, 50ml",
+    "colors": "Golden",
+    "stock": 30,
+    "is_new": false,
+    "is_bestseller": true,
+    "is_featured": true,
+    "created_at": "2026-11-13T12:49:18.795Z"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 7,
+  "fields": {
+    "name": "Rose Damascena Hydrating Mist & Toner",
+    "category": 2,
+    "subcategory": null,
+    "description": "Pure steam-distilled Kannauj rose water that revives fatigued skin, balances pH, and sets makeup with a dewy finish.",
+    "price": "899.00",
+    "discount_price": "749.00",
+    "image": "https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=800&q=80",
+    "image_2": "",
+    "image_3": "",
+    "sizes": "100ml, 200ml",
+    "colors": "Clear",
+    "stock": 40,
+    "is_new": false,
+    "is_bestseller": false,
+    "is_featured": true,
+    "created_at": "2026-11-13T12:49:18.803Z"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 8,
+  "fields": {
+    "name": "Tailored Linen Belted Blazer Dress",
+    "category": 7,
+    "subcategory": null,
+    "description": "Crisp premium linen-blend blazer dress with tortoiseshell buttons and matching structured waist belt. Sophisticated day-to-night styling.",
+    "price": "3899.00",
+    "discount_price": "3299.00",
+    "image": "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=800&q=80",
+    "image_2": "",
+    "image_3": "",
+    "sizes": "XS, S, M, L, XL",
+    "colors": "Beige, Black, Olive",
+    "stock": 12,
+    "is_new": false,
+    "is_bestseller": true,
+    "is_featured": false,
+    "created_at": "2026-11-13T12:49:18.811Z"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 9,
+  "fields": {
+    "name": "Pleated Satin Wrap Midi Dress",
+    "category": 7,
+    "subcategory": null,
+    "description": "Graceful fluid satin with delicate sunburst pleats and an adjustable side-tie wrap silhouette in deep emerald.",
+    "price": "2999.00",
+    "discount_price": "2499.00",
+    "image": "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&w=800&q=80",
+    "image_2": "",
+    "image_3": "",
+    "sizes": "S, M, L",
+    "colors": "Emerald, Midnight Blue",
+    "stock": 16,
+    "is_new": false,
+    "is_bestseller": false,
+    "is_featured": true,
+    "created_at": "2026-11-13T12:49:18.820Z"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 10,
+  "fields": {
+    "name": "Sculpt High-Waist Seamless Leggings",
+    "category": 3,
+    "subcategory": null,
+    "description": "Four-way stretch squat-proof performance fabric with compressive ribbed contouring and sweat-wicking breathability.",
+    "price": "1799.00",
+    "discount_price": "1399.00",
+    "image": "https://images.unsplash.com/photo-1506629082955-511b1aa562c8?auto=format&fit=crop&w=800&q=80",
+    "image_2": "",
+    "image_3": "",
+    "sizes": "XS, S, M, L",
+    "colors": "Black, Slate Grey, Mauve",
+    "stock": 22,
+    "is_new": false,
+    "is_bestseller": true,
+    "is_featured": false,
+    "created_at": "2026-11-13T12:49:18.828Z"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 11,
+  "fields": {
+    "name": "Ribbed Racerback Training Crop Top",
+    "category": 3,
+    "subcategory": null,
+    "description": "Medium-support active tank with built-in removable padding, seamless racerback cut, and soft brushed finish.",
+    "price": "1199.00",
+    "discount_price": "999.00",
+    "image": "https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=800&q=80",
+    "image_2": "",
+    "image_3": "",
+    "sizes": "XS, S, M, L",
+    "colors": "Black, Cloud White, Sage",
+    "stock": 20,
+    "is_new": false,
+    "is_bestseller": false,
+    "is_featured": true,
+    "created_at": "2026-11-13T12:49:18.836Z"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 12,
+  "fields": {
+    "name": "Mulberry Silk Camisole & Short Set",
+    "category": 6,
+    "subcategory": null,
+    "description": "Grade 6A pure 19-momme mulberry silk sleep set with delicate French eyelash lace trim and adjustable delicate straps.",
+    "price": "3499.00",
+    "discount_price": "2999.00",
+    "image": "https://images.unsplash.com/photo-1582533561751-ef6f6ab93a2e?auto=format&fit=crop&w=800&q=80",
+    "image_2": "",
+    "image_3": "",
+    "sizes": "S, M, L",
+    "colors": "Champagne, Rose, Black",
+    "stock": 14,
+    "is_new": false,
+    "is_bestseller": true,
+    "is_featured": false,
+    "created_at": "2026-11-13T12:49:18.844Z"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 13,
+  "fields": {
+    "name": "Featherlight Modal Robe with Satin Trim",
+    "category": 6,
+    "subcategory": null,
+    "description": "Ultra-soft eco-modal kimono lounge robe with satin-bound cuffs, deep pockets, and attached tie sash.",
+    "price": "2299.00",
+    "discount_price": "1899.00",
+    "image": "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=800&q=80",
+    "image_2": "",
+    "image_3": "",
+    "sizes": "S/M, L/XL",
+    "colors": "Dusty Rose, Navy, Ivory",
+    "stock": 18,
+    "is_new": false,
+    "is_bestseller": false,
+    "is_featured": true,
+    "created_at": "2026-11-13T12:49:18.852Z"
+  }
+},
+{
+  "model": "store.orderitem",
+  "pk": 1,
+  "fields": {
+    "order": 1,
+    "product": 2,
+    "product_name": "Royal Zari Silk Saree",
+    "size": "",
+    "color": "",
+    "price": "4999.00",
+    "quantity": 1
+  }
+},
+{
+  "model": "auth.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$SIrL3pWZQxi2svtJSEi08K$YOcy1iRrILs8jOJ39mctYFQeQLNo/r3LbGnVbDuAmos=",
+    "last_login": "2026-11-11T11:47:47.996Z",
+    "is_superuser": true,
+    "username": "kd@230907",
+    "first_name": "",
+    "last_name": "",
+    "email": "dhorajiyakhushi@gmail.com",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-09-30T01:16:34.668Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "auth.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$OWv2ymQCWElxZiJZhqcKOE$cdpbgUnG/XGbkr/3Pvru3dgPj0z7jkXTeQ/6IALzKS8=",
+    "last_login": "2026-11-01T09:04:34.527Z",
+    "is_superuser": false,
+    "username": "wa_919274325600",
+    "first_name": "Customer +5600",
+    "last_name": "",
+    "email": "919274325600@whatsapp.vastramstudios.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-11-01T09:04:33.703Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "auth.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$gSCw15MxbS26IX5QEuUb9B$OB9d6KQuRJkwrJxlIkE1LFM63p7KDcAlSBzw54GKPWw=",
+    "last_login": "2026-11-02T13:50:56.101Z",
+    "is_superuser": false,
+    "username": "aeshadhorajiya336@gmail.com",
+    "first_name": "Aesha Dhorajiya",
+    "last_name": "",
+    "email": "aeshadhorajiya336@gmail.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-11-02T13:50:36.279Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "store.order",
+  "pk": 1,
+  "fields": {
+    "user": null,
+    "full_name": "Ananya Sharma",
+    "email": "account_test_client@vastramstudios.com",
+    "phone": "9876543210",
+    "address": "123 Luxury Heritage Boulevard",
+    "city": "Ahmedabad",
+    "state": "Gujarat",
+    "postal_code": "380015",
+    "notes": "",
+    "payment_method": "COD",
+    "payment_status": "pending",
+    "subtotal": "4999.00",
+    "shipping_charge": "0.00",
+    "total_amount": "4999.00",
+    "status": "placed",
+    "cancel_reason": "",
+    "cancelled_at": null,
+    "delivered_at": null,
+    "created_at": "2026-11-10T15:57:01.371Z",
+    "updated_at": "2026-11-12T08:02:53.926Z"
+  }
+},
+{
+  "model": "store.customerprofile",
+  "pk": 3,
+  "fields": {
+    "user": [
+      "wa_919274325600"
+    ],
+    "phone": "919274325600",
+    "created_at": "2026-11-01T09:04:34.484Z"
+  }
+},
+{
+  "model": "store.customerprofile",
+  "pk": 10,
+  "fields": {
+    "user": [
+      "kd@230907"
+    ],
+    "phone": "",
+    "created_at": "2026-11-11T11:06:04.498Z"
+  }
+}
+]

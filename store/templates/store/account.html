@@ -1,0 +1,424 @@
+
+{% extends "store/base.html" %}
+{% load static %}
+
+{% block title %}My Account | VASTRAM Studios{% endblock %}
+
+{% block content %}
+
+<section class="vast-account-page">
+
+    <!-- ACCOUNT HERO -->
+    <div class="account-hero">
+        <div class="account-hero-inner">
+            <div>
+                <span class="account-eyebrow">THE VASTRAM EXPERIENCE</span>
+                <h1>Your Style.<br><em>Your Space.</em></h1>
+                <p>
+                    Welcome back,
+                    {{ request.user.first_name|default:request.user.email }}.
+                    It's lovely to have you here.
+                </p>
+            </div>
+
+            <div class="account-hero-mark">
+                <span>V</span>
+                <small>VASTRAM STUDIOS</small>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ACCOUNT CONTENT -->
+    <div class="account-container">
+
+        <!-- SIDEBAR -->
+        <aside class="account-sidebar">
+
+            <div class="account-profile">
+                <div class="profile-avatar">
+                    {{ request.user.first_name|default:request.user.email|first|upper }}
+                </div>
+
+                <span class="profile-caption">WELCOME BACK</span>
+
+                <h3>
+                    {{ request.user.first_name|default:"VASTRAM CUSTOMER" }}
+                </h3>
+
+                <p>{{ request.user.email }}</p>
+
+                <span class="member-label">✦ VASTRAM MEMBER</span>
+                {% if request.user.is_staff %}
+                    <div style="margin-top:14px; padding-top:12px; border-top:1px dashed #DFCBB6;">
+                        <a href="{% url 'server_dashboard' %}" style="display:inline-block; font-size:11px; letter-spacing:1px; text-transform:uppercase; color:#B06A47; font-weight:600; text-decoration:none;">
+                            ⚙ Staff Admin Portal →
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="account-sidebar-divider"></div>
+
+            <nav class="account-nav">
+                <a class="active" href="{% url 'account' %}">
+                    <span>01</span> My Dashboard <b>→</b>
+                </a>
+
+                <a href="#orders">
+                    <span>02</span> My Orders <b>→</b>
+                </a>
+
+                <a href="#returns">
+                    <span>03</span> Returns &amp; Exchanges <b>→</b>
+                </a>
+
+                <a href="#addresses">
+                    <span>04</span> Saved Addresses <b>→</b>
+                </a>
+
+                <a href="#profile">
+                    <span>05</span> Profile Settings <b>→</b>
+                </a>
+
+                <a href="{% url 'wishlist' %}">
+                    <span>06</span> My Wishlist ({{ wishlist_items|length }}) <b>→</b>
+                </a>
+
+                <a href="{% url 'collections' %}">
+                    <span>07</span> Explore Collections <b>→</b>
+                </a>
+            </nav>
+
+            <form method="POST"
+                  action="{% url 'logout' %}"
+                  class="account-logout-form">
+                {% csrf_token %}
+                <button type="submit" class="account-logout">
+                    LOG OUT <span>↗</span>
+                </button>
+            </form>
+
+        </aside>
+
+
+        <!-- MAIN DASHBOARD -->
+        <main class="account-main">
+
+            {% if messages %}
+            <div class="account-messages">
+                {% for message in messages %}
+                    <p class="account-message-alert {{ message.tags }}">{{ message }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- WELCOME CARD -->
+            <div class="account-welcome-card">
+                <div class="welcome-card-content">
+                    <span>YOUR PERSONAL STYLE SPACE</span>
+
+                    <h2>Style begins<br>with you.</h2>
+
+                    <p>
+                        Explore timeless styles, revisit your purchases
+                        and make every VASTRAM experience yours.
+                    </p>
+
+                    <a href="{% url 'collections' %}"
+                       class="account-shop-button">
+                        DISCOVER COLLECTIONS <span>→</span>
+                    </a>
+                </div>
+
+                <div class="welcome-decoration">V.</div>
+            </div>
+
+
+            <!-- DASHBOARD STATS -->
+            <div class="account-stats">
+
+                <div class="account-stat">
+                    <span class="stat-icon">◇</span>
+                    <div>
+                        <strong>{{ orders|length }}</strong>
+                        <p>Total Orders</p>
+                    </div>
+                </div>
+
+                <div class="account-stat">
+                    <span class="stat-icon">♡</span>
+                    <div>
+                        <strong>{{ wishlist_items|length }}</strong>
+                        <p><a href="{% url 'wishlist' %}">Saved Wishlist</a></p>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- ORDER HISTORY -->
+            <section class="account-section" id="orders">
+
+                <div class="account-section-heading">
+                    <div>
+                        <span class="section-kicker">YOUR PURCHASES</span>
+                        <h2>Order History</h2>
+                    </div>
+
+                    <a href="{% url 'collections' %}">
+                        Shop more →
+                    </a>
+                </div>
+
+                {% for order in orders %}
+
+                    <article class="account-order-card">
+
+                        <div class="order-top">
+                            <div>
+                                <span class="order-label">ORDER #{{ order.id }}</span>
+                                <h3>Placed on {{ order.created_at|date:"d M Y" }}</h3>
+                            </div>
+
+                            <span class="order-status status-{{ order.status|lower }}">
+                                {{ order.status|default:"Placed"|title }}
+                            </span>
+                        </div>
+
+                        <div class="order-items">
+
+                            {% for item in order.items.all %}
+                                <div class="order-item-row">
+                                    <span>
+                                        {{ item.product_name|default:item.product.name|default:"Product" }}
+                                        {% if item.size or item.color %}
+                                            <small style="color:#7A5E4E;">
+                                                ({% if item.size %}{{ item.size }}{% endif %}{% if item.size and item.color %}, {% endif %}{% if item.color %}{{ item.color }}{% endif %})
+                                            </small>
+                                        {% endif %}
+                                    </span>
+
+                                    <span>Qty: {{ item.quantity }} &nbsp;·&nbsp; ₹{{ item.price }}</span>
+                                </div>
+                            {% empty %}
+                                <p>Order items are not available.</p>
+                            {% endfor %}
+
+                        </div>
+
+                        <div class="order-bottom">
+                            <span>
+                                {{ order.get_payment_method_display }} · {{ order.get_payment_status_display }}
+                                &nbsp;·&nbsp;
+                                <a href="{% url 'order_detail' order.id %}" style="color:#B06A47; text-decoration:underline;">
+                                    {% if order.can_cancel %}
+                                        Track / Cancel →
+                                    {% elif order.can_return %}
+                                        Return / Exchange →
+                                    {% else %}
+                                        View Details →
+                                    {% endif %}
+                                </a>
+                            </span>
+                            <strong>₹{{ order.total_amount|default:"0.00" }}</strong>
+                        </div>
+
+                    </article>
+
+                {% empty %}
+
+                    <div class="account-empty">
+                        <div class="empty-icon">◇</div>
+
+                        <h3>Your style journey starts here.</h3>
+
+                        <p>
+                            You haven't placed any orders yet.
+                            Discover pieces made to be remembered.
+                        </p>
+
+                        <a href="{% url 'collections' %}"
+                           class="account-shop-button">
+                            DISCOVER COLLECTIONS →
+                        </a>
+                    </div>
+
+                {% endfor %}
+
+            </section>
+
+
+            <!-- RETURNS & EXCHANGES -->
+            <section class="account-section" id="returns">
+
+                <div class="account-section-heading">
+                    <div>
+                        <span class="section-kicker">AFTERCARE</span>
+                        <h2>Returns &amp; Exchanges</h2>
+                    </div>
+                </div>
+
+                {% for rr in return_requests %}
+                    <article class="account-order-card">
+                        <div class="order-top">
+                            <div>
+                                <span class="order-label">REQUEST #{{ rr.id }} · ORDER #{{ rr.order_id }}</span>
+                                <h3>{{ rr.get_request_type_display }} — {{ rr.order_item.product_name|default:"Order Item" }}</h3>
+                            </div>
+                            <span class="order-status status-{{ rr.status|lower }}">
+                                {{ rr.get_status_display }}
+                            </span>
+                        </div>
+                        <div class="order-items">
+                            <div class="order-item-row">
+                                <span>Reason: {{ rr.get_reason_display }} (Qty: {{ rr.quantity }})</span>
+                                {% if rr.refund_amount > 0 %}
+                                    <span>Refund: ₹{{ rr.refund_amount }}</span>
+                                {% endif %}
+                            </div>
+                            {% if rr.admin_note %}
+                                <p style="font-size:12px; color:#8D4B2A; margin-top:6px;">
+                                    Concierge Note: {{ rr.admin_note }}
+                                </p>
+                            {% endif %}
+                        </div>
+                        <div class="order-bottom">
+                            <a href="{% url 'order_detail' rr.order_id %}" style="color:#B06A47; font-size:11px; letter-spacing:1.2px; text-transform:uppercase;">
+                                View Order #{{ rr.order_id }} →
+                            </a>
+                            <strong>{{ rr.created_at|date:"d M Y" }}</strong>
+                        </div>
+                    </article>
+                {% empty %}
+                    <div class="address-empty">
+                        <p>You have no active return or exchange requests. Delivered orders can be returned directly from their order page.</p>
+                    </div>
+                {% endfor %}
+
+            </section>
+
+
+            <!-- SAVED ADDRESSES -->
+            <section class="account-section" id="addresses">
+
+                <div class="account-section-heading">
+                    <div>
+                        <span class="section-kicker">DELIVERY DETAILS</span>
+                        <h2>Saved Addresses</h2>
+                    </div>
+
+                    <a href="{% url 'checkout' %}">
+                        Checkout →
+                    </a>
+                </div>
+
+                {% for address in addresses %}
+
+                    <div class="saved-address-card">
+
+                        <div>
+                            <h3>{{ address.full_name }}</h3>
+
+                            <p>
+                                {{ address.address_line1 }}
+                                {% if address.address_line2 %}
+                                    , {{ address.address_line2 }}
+                                {% endif %},
+                                {{ address.city }},
+                                {{ address.state }}
+                                {{ address.postal_code }},
+                                {{ address.country }}
+                            </p>
+
+                            <p>{{ address.phone }}</p>
+                        </div>
+
+                        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:8px;">
+                            {% if address.is_default %}
+                                <span class="default-address-label">
+                                    DEFAULT
+                                </span>
+                            {% else %}
+                                <form method="post" action="{% url 'set_default_address' address.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" style="background:none; border:1px solid #DFCBB6; padding:4px 10px; font-size:9px; letter-spacing:1px; text-transform:uppercase; cursor:pointer;">
+                                        Set Default
+                                    </button>
+                                </form>
+                            {% endif %}
+                            <form method="post" action="{% url 'delete_address' address.id %}">
+                                {% csrf_token %}
+                                <button type="submit" style="background:none; border:none; color:#8b2e2e; font-size:10px; letter-spacing:1px; text-transform:uppercase; cursor:pointer;">
+                                    Remove
+                                </button>
+                            </form>
+                        </div>
+
+                    </div>
+
+                {% empty %}
+
+                    <div class="address-empty">
+                        <p>No saved addresses yet.</p>
+                    </div>
+
+                {% endfor %}
+
+                <form method="post" action="{% url 'add_address' %}" style="margin-top:22px; padding-top:20px; border-top:1px solid #EDE0D1;">
+                    {% csrf_token %}
+                    <h3 style="font-family:Georgia,serif; font-weight:400; font-size:18px; margin-bottom:14px;">Add New Address</h3>
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px;">
+                        <input type="text" name="full_name" placeholder="Full Name *" required style="padding:10px; border:1px solid #DFCBB6; background:#FBF5EE;">
+                        <input type="tel" name="phone" placeholder="10-digit Phone *" pattern="[0-9]{10}" maxlength="10" required style="padding:10px; border:1px solid #DFCBB6; background:#FBF5EE;">
+                        <input type="text" name="address_line1" placeholder="House/Flat, Street, Area *" required style="padding:10px; border:1px solid #DFCBB6; background:#FBF5EE;">
+                        <input type="text" name="address_line2" placeholder="Landmark (Optional)" style="padding:10px; border:1px solid #DFCBB6; background:#FBF5EE;">
+                        <input type="text" name="city" placeholder="City *" required style="padding:10px; border:1px solid #DFCBB6; background:#FBF5EE;">
+                        <input type="text" name="state" placeholder="State *" required style="padding:10px; border:1px solid #DFCBB6; background:#FBF5EE;">
+                        <input type="text" name="postal_code" placeholder="6-digit PIN Code *" pattern="[0-9]{6}" maxlength="6" required style="padding:10px; border:1px solid #DFCBB6; background:#FBF5EE;">
+                    </div>
+                    <label style="display:inline-flex; align-items:center; gap:8px; margin-top:12px; font-size:12px; color:#5a4d44;">
+                        <input type="checkbox" name="is_default" value="yes"> Set as default delivery address
+                    </label>
+                    <br>
+                    <button type="submit" class="account-shop-button" style="margin-top:12px; border:none; cursor:pointer;">
+                        SAVE ADDRESS <span>→</span>
+                    </button>
+                </form>
+
+            </section>
+
+
+            <!-- PROFILE SETTINGS -->
+            <section class="account-section" id="profile">
+                <div class="account-section-heading">
+                    <div>
+                        <span class="section-kicker">PERSONAL DETAILS</span>
+                        <h2>Profile Settings</h2>
+                    </div>
+                </div>
+                <form method="post" action="{% url 'update_profile' %}">
+                    {% csrf_token %}
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
+                        <div>
+                            <label for="profile_name" style="display:block; font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:#7d6b5e; margin-bottom:6px;">Full Name</label>
+                            <input type="text" id="profile_name" name="full_name" value="{{ request.user.first_name }}" style="width:100%; padding:10px; border:1px solid #DFCBB6; background:#FBF5EE;">
+                        </div>
+                        <div>
+                            <label for="profile_phone" style="display:block; font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:#7d6b5e; margin-bottom:6px;">Phone Number (10 digits)</label>
+                            <input type="tel" id="profile_phone" name="phone" value="{{ profile.phone }}" pattern="[0-9]{10}" maxlength="10" style="width:100%; padding:10px; border:1px solid #DFCBB6; background:#FBF5EE;">
+                        </div>
+                    </div>
+                    <button type="submit" class="account-shop-button" style="margin-top:16px; border:none; cursor:pointer;">
+                        UPDATE PROFILE <span>→</span>
+                    </button>
+                </form>
+            </section>
+
+        </main>
+
+    </div>
+
+</section>
+
+{% endblock %}

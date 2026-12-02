@@ -1,0 +1,2016 @@
+{% extends "store/base.html" %}
+{% load static %}
+
+{% block title %}
+{% if active_category %}{{ active_category.name }}{% else %}Explore Collections{% endif %} | Vastram Studios
+{% endblock %}
+
+{% block content %}
+
+<!-- =====================================================
+     CATEGORY COLLECTION HERO
+===================================================== -->
+<section class="shop-hero">
+    <div class="shop-hero-content">
+        <nav class="shop-breadcrumb" aria-label="Breadcrumb">
+            <a href="{% url 'collections' %}">← ALL COLLECTIONS</a>
+        </nav>
+
+        <span>{{ collection_kicker }}</span>
+
+        <h1>
+            {% if active_category %}
+                {{ active_category.name }}
+            {% else %}
+                Explore <em>Collections</em>
+            {% endif %}
+        </h1>
+
+        <p>{{ collection_subtitle }}</p>
+    </div>
+</section>
+
+<!-- =====================================================
+     COLLECTION FILTER, CATEGORIES & PRODUCT GRID
+===================================================== -->
+<section class="shop-section">
+
+    <!-- SEARCH, SORT & MOBILE FILTER CONTROLS -->
+    <div class="shop-controls">
+        <form
+            method="get"
+            action="{% if active_category %}{% url 'category_collection' active_category.slug %}{% else %}{% url 'collections' %}{% endif %}"
+            class="shop-search"
+        >
+            {% if selected_category and not active_category %}
+                <input type="hidden" name="category" value="{{ selected_category }}">
+            {% endif %}
+            {% if selected_subcategory %}
+                <input type="hidden" name="subcategory" value="{{ selected_subcategory }}">
+            {% endif %}
+            {% if selected_sort %}
+                <input type="hidden" name="sort" value="{{ selected_sort }}">
+            {% endif %}
+            {% if selected_min_price %}<input type="hidden" name="min_price" value="{{ selected_min_price }}">{% endif %}
+            {% if selected_max_price %}<input type="hidden" name="max_price" value="{{ selected_max_price }}">{% endif %}
+            {% if selected_size %}<input type="hidden" name="size" value="{{ selected_size }}">{% endif %}
+            {% if selected_color %}<input type="hidden" name="color" value="{{ selected_color }}">{% endif %}
+            {% if in_stock_only %}<input type="hidden" name="in_stock" value="1">{% endif %}
+
+            <div style="position:relative; flex:1; display:flex; align-items:center;">
+                <input
+                    type="text"
+                    name="search"
+                    id="categorySearchInput"
+                    value="{{ search_query }}"
+                    placeholder="Search in {% if active_category %}{{ active_category.name }}{% else %}collections{% endif %}... or tap mic"
+                    aria-label="Search pieces"
+                    style="width:100%; padding-right:42px;"
+                >
+                <button
+                    type="button"
+                    class="voice-search-mic-btn"
+                    onclick="startVoiceSearch('categorySearchInput')"
+                    title="Speak to Search (Voice Search)"
+                    aria-label="Speak to Search"
+                    style="position:absolute; right:8px; background:none; border:none; cursor:pointer; padding:6px; color:#B06A47; display:flex; align-items:center; justify-content:center;"
+                >
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                        <line x1="12" y1="19" x2="12" y2="23"></line>
+                        <line x1="8" y1="23" x2="16" y2="23"></line>
+                    </svg>
+                </button>
+            </div>
+            <button type="submit">SEARCH</button>
+        </form>
+
+        <!-- MOBILE FILTER TRIGGER BUTTON -->
+        <button
+            type="button"
+            class="vastram-mobile-filter-trigger"
+            id="mobileFilterTriggerBtn"
+            onclick="openMobileFilterDrawer()"
+            aria-label="Open Filter and Sort Menu"
+        >
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="4" y1="21" x2="4" y2="14"></line>
+                <line x1="4" y1="10" x2="4" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12" y2="3"></line>
+                <line x1="20" y1="21" x2="20" y2="16"></line>
+                <line x1="20" y1="12" x2="20" y2="3"></line>
+                <line x1="1" y1="14" x2="7" y2="14"></line>
+                <line x1="9" y1="8" x2="15" y2="8"></line>
+                <line x1="17" y1="16" x2="23" y2="16"></line>
+            </svg>
+            <span>FILTERS &amp; SORT</span>
+            {% if active_filters %}
+                <span class="vastram-mobile-filter-count">{{ active_filters|length }}</span>
+            {% endif %}
+        </button>
+
+        <!-- DESKTOP SORT SELECTOR -->
+        <form
+            method="get"
+            action="{% if active_category %}{% url 'category_collection' active_category.slug %}{% else %}{% url 'collections' %}{% endif %}"
+            class="shop-sort"
+        >
+            {% if selected_category and not active_category %}
+                <input type="hidden" name="category" value="{{ selected_category }}">
+            {% endif %}
+            {% if selected_subcategory %}
+                <input type="hidden" name="subcategory" value="{{ selected_subcategory }}">
+            {% endif %}
+            {% if search_query %}
+                <input type="hidden" name="search" value="{{ search_query }}">
+            {% endif %}
+            {% if selected_min_price %}<input type="hidden" name="min_price" value="{{ selected_min_price }}">{% endif %}
+            {% if selected_max_price %}<input type="hidden" name="max_price" value="{{ selected_max_price }}">{% endif %}
+            {% if selected_size %}<input type="hidden" name="size" value="{{ selected_size }}">{% endif %}
+            {% if selected_color %}<input type="hidden" name="color" value="{{ selected_color }}">{% endif %}
+            {% if in_stock_only %}<input type="hidden" name="in_stock" value="1">{% endif %}
+            <select name="sort" onchange="this.form.submit()" aria-label="Sort pieces">
+                <option value="" {% if not selected_sort %}selected{% endif %}>Sort: Curated</option>
+                <option value="newest" {% if selected_sort == "newest" %}selected{% endif %}>Newest Arrivals</option>
+                <option value="popularity" {% if selected_sort == "popularity" or selected_sort == "bestseller" %}selected{% endif %}>Popularity / Bestsellers</option>
+                <option value="featured" {% if selected_sort == "featured" %}selected{% endif %}>Featured Pieces</option>
+                <option value="price-low" {% if selected_sort == "price-low" %}selected{% endif %}>Price: Low to High</option>
+                <option value="price-high" {% if selected_sort == "price-high" %}selected{% endif %}>Price: High to Low</option>
+            </select>
+        </form>
+    </div>
+
+    <!-- ADVANCED MULTI-ATTRIBUTE FILTER BAR (DESKTOP) -->
+    <div class="vastram-filter-bar">
+        <form method="get" action="{% if active_category %}{% url 'category_collection' active_category.slug %}{% else %}{% url 'collections' %}{% endif %}" class="vastram-filter-form">
+            {% if selected_category and not active_category %}
+                <input type="hidden" name="category" value="{{ selected_category }}">
+            {% endif %}
+            {% if search_query %}<input type="hidden" name="search" value="{{ search_query }}">{% endif %}
+            {% if selected_sort %}<input type="hidden" name="sort" value="{{ selected_sort }}">{% endif %}
+
+            <!-- Category Filter (when viewing all collections) -->
+            {% if not active_category %}
+            <div class="vastram-filter-group">
+                <span class="vastram-filter-label">Category:</span>
+                <select name="category" class="vastram-filter-select" onchange="this.form.submit()">
+                    <option value="all">All Categories</option>
+                    {% for cat in categories %}
+                        <option value="{{ cat.slug }}" {% if selected_category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% endif %}
+
+            <!-- Subcategory Filter -->
+            {% if available_subcategories %}
+            <div class="vastram-filter-group">
+                <span class="vastram-filter-label">Subcategory:</span>
+                <select name="subcategory" class="vastram-filter-select">
+                    <option value="">All Subcategories</option>
+                    {% for subcat in available_subcategories %}
+                        <option value="{{ subcat.slug }}" {% if selected_subcategory == subcat.slug %}selected{% endif %}>{{ subcat.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% endif %}
+
+            <!-- Price Threshold Filter -->
+            <div class="vastram-filter-group">
+                <span class="vastram-filter-label">Price:</span>
+                <input type="number" name="min_price" value="{{ selected_min_price }}" placeholder="Min ₹" class="vastram-filter-input" min="0" step="100">
+                <span class="vastram-filter-sep">–</span>
+                <input type="number" name="max_price" value="{{ selected_max_price }}" placeholder="Max ₹" class="vastram-filter-input" min="0" step="100">
+            </div>
+
+            <!-- Size Filter -->
+            <div class="vastram-filter-group">
+                <span class="vastram-filter-label">Size:</span>
+                <select name="size" class="vastram-filter-select">
+                    <option value="">All Sizes</option>
+                    {% for sz in available_sizes %}
+                        <option value="{{ sz }}" {% if selected_size == sz %}selected{% endif %}>{{ sz }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Color Filter -->
+            <div class="vastram-filter-group">
+                <span class="vastram-filter-label">Color:</span>
+                <select name="color" class="vastram-filter-select">
+                    <option value="">All Colors</option>
+                    {% for col in available_colors %}
+                        <option value="{{ col }}" {% if selected_color == col %}selected{% endif %}>{{ col }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- In Stock Filter -->
+            <label class="vastram-filter-checkbox-label">
+                <input type="checkbox" name="in_stock" value="1" {% if in_stock_only %}checked{% endif %} class="vastram-filter-checkbox">
+                In Stock Only
+            </label>
+
+            <!-- Action Buttons -->
+            <div class="vastram-filter-actions">
+                <button type="submit" class="vastram-filter-apply-btn">
+                    Apply Filter
+                </button>
+                {% if active_filters %}
+                    <a href="{% if active_category %}{% url 'category_collection' active_category.slug %}{% else %}{% url 'collections' %}?category=all{% endif %}" class="vastram-filter-clear-link">
+                        Clear All
+                    </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <!-- ACTIVE FILTERS BADGES & REMOVAL PILLS -->
+    {% if active_filters %}
+    <div class="vastram-active-filters-bar" aria-label="Active filters">
+        <span class="vastram-active-filters-title">Active Filters:</span>
+        <div class="vastram-active-filters-list">
+            {% for flt in active_filters %}
+                <a href="{{ flt.remove_url }}" class="vastram-active-chip" title="Remove filter: {{ flt.label }}">
+                    <span>{{ flt.label }}</span>
+                    <span class="vastram-active-chip-remove" aria-hidden="true">✕</span>
+                </a>
+            {% endfor %}
+            <a href="{% if active_category %}{% url 'category_collection' active_category.slug %}{% else %}{% url 'collections' %}?category=all{% endif %}" class="vastram-clear-all-link">
+                Clear All Filters
+            </a>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- AI SMART VOICE QUERY BADGE -->
+    {% if ai_search_info and ai_search_info.is_ai_parsed %}
+    <div style="margin:-10px 0 24px; padding:12px 18px; background:#FBF5EE; border:1px solid #E6D5C3; border-left:3px solid #B06A47; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+        <div style="display:flex; align-items:center; gap:10px;">
+            <span style="font-size:16px;">✨</span>
+            <div>
+                <strong style="font-size:10px; letter-spacing:1.8px; text-transform:uppercase; color:#B06A47; display:block;">AI Voice &amp; Smart Search Filter Active</strong>
+                <span style="font-size:13px; color:#2E1A11; font-weight:500;">{{ ai_search_info.intent_summary }}</span>
+            </div>
+        </div>
+        <a href="{% if active_category %}{% url 'category_collection' active_category.slug %}{% else %}{% url 'collections' %}{% endif %}" style="font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:#7A5E4E; text-decoration:underline; font-weight:600;">Reset Filter</a>
+    </div>
+    {% endif %}
+
+    <!-- CATEGORY SWITCHER -->
+    <div class="shop-categories" aria-label="Category Collections">
+        <a href="{% url 'collections' %}?category=all" class="shop-category {% if not active_category and selected_category == 'all' %}active{% endif %}">
+            All Collections
+        </a>
+        {% for category in categories %}
+            <a
+                href="{% url 'category_collection' category.slug %}"
+                class="shop-category {% if active_category and active_category.slug == category.slug %}active{% endif %}"
+            >
+                {{ category.name }}
+            </a>
+        {% endfor %}
+    </div>
+
+    <!-- SUBCATEGORY PILLS (when active category has subcategories) -->
+    {% if available_subcategories and active_category %}
+    <div class="shop-subcategories-bar" aria-label="Subcategories">
+        <span class="shop-subcategories-title">Subcategories:</span>
+        <div class="shop-subcategories-list">
+            <a
+                href="{% url 'category_collection' active_category.slug %}"
+                class="shop-subcat-chip {% if not selected_subcategory %}active{% endif %}"
+            >
+                All {{ active_category.name }}
+            </a>
+            {% for subcat in available_subcategories %}
+                <a
+                    href="{% url 'category_collection' active_category.slug %}?subcategory={{ subcat.slug }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_sort %}&sort={{ selected_sort }}{% endif %}"
+                    class="shop-subcat-chip {% if selected_subcategory == subcat.slug %}active{% endif %}"
+                >
+                    {{ subcat.name }}
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- RESULTS HEADER -->
+    <div class="shop-results-header">
+        <div>
+            <span>EXPLORE COLLECTION</span>
+            <h2>
+                {% if active_category %}
+                    {{ active_category.name }}
+                {% elif active_subcategory %}
+                    {{ active_subcategory.name }}
+                {% else %}
+                    Curated Pieces
+                {% endif %}
+            </h2>
+        </div>
+
+        <p>
+            {{ total_products_count }} Piece{{ total_products_count|pluralize }}
+            {% if is_paginated and paginator.num_pages > 1 %}
+                <span style="opacity:0.75; font-size:11px; margin-left:6px;">(Page {{ page_obj.number }} of {{ paginator.num_pages }})</span>
+            {% endif %}
+        </p>
+    </div>
+
+    <!-- PRODUCT GRID -->
+    <div class="shop-product-grid">
+        {% for product in products %}
+            <article class="shop-product-card">
+                <div class="shop-product-image">
+                    {% if product.is_new %}
+                        <span class="shop-badge">NEW ARRIVAL</span>
+                    {% elif product.is_bestseller %}
+                        <span class="shop-badge">BESTSELLER</span>
+                    {% endif %}
+
+                    <button
+                        type="button"
+                        class="shop-wishlist {% if product.id in wishlist_product_ids %}wishlist-active{% endif %}"
+                        aria-label="Add {{ product.name }} to wishlist"
+                        onclick="toggleCollectionWishlist(this, Number(this.dataset.productId))"
+                        data-product-id="{{ product.id }}"
+                    >
+                        {% if product.id in wishlist_product_ids %}♥{% else %}♡{% endif %}
+                    </button>
+
+                    <a href="{% url 'product_detail' product.id %}" aria-label="View {{ product.name }}">
+                        {% if product.image %}
+                            <img
+                                src="{{ product.image }}"
+                                alt="{{ product.name }}"
+                                loading="lazy"
+                            >
+                        {% else %}
+                            <div class="shop-no-image">VASTRAM</div>
+                        {% endif %}
+                    </a>
+
+                    <a href="{% url 'product_detail' product.id %}" class="shop-view-product">
+                        VIEW PIECE
+                    </a>
+                </div>
+
+                <div class="shop-product-info">
+                    <div>
+                        <h3>
+                            <a href="{% url 'product_detail' product.id %}">
+                                {{ product.name }}
+                            </a>
+                        </h3>
+                        <p>{{ product.category.name }}</p>
+                    </div>
+
+                    <div class="shop-price">
+                        {% if product.discount_price is not None %}
+                            <strong>₹{{ product.discount_price|floatformat:0 }}</strong>
+                            <del>₹{{ product.price|floatformat:0 }}</del>
+                        {% else %}
+                            <strong>₹{{ product.price|floatformat:0 }}</strong>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if product.sizes_list %}
+                    <div class="shop-product-sizes" aria-label="Available sizes">
+                        <span class="shop-sizes-kicker">SIZES:</span>
+                        <div class="shop-sizes-chips">
+                            {% for sz in product.sizes_list %}
+                                <span class="shop-size-tag">{{ sz }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+
+                {% if product.colors %}
+                    <div class="shop-product-colors" aria-label="Available colours">
+                        <span class="shop-colors-kicker">COLOUR:</span> {{ product.colors }}
+                    </div>
+                {% endif %}
+
+                <!-- STOCK AVAILABILITY INDICATOR -->
+                <div class="shop-stock-status">
+                    {% if product.stock <= 0 %}
+                        <span class="stock-badge out-of-stock">✕ Out of Stock</span>
+                    {% elif product.stock <= 5 %}
+                        <span class="stock-badge low-stock">⚡ Only {{ product.stock }} left in stock</span>
+                    {% else %}
+                        <span class="stock-badge in-stock">✓ In Stock ({{ product.stock }})</span>
+                    {% endif %}
+                </div>
+
+                {% if product.stock > 0 %}
+                    <div class="vastram-quickadd-container">
+                        <form method="post" action="{% url 'add_to_cart' product.id %}" class="vastram-quickadd-form" data-product-id="{{ product.id }}" data-product-name="{{ product.name }}" data-stock="{{ product.stock }}">
+                            {% csrf_token %}
+
+                            <!-- IN-CARD QUICK ADD VARIANT & QUANTITY POPOVER -->
+                            <div class="vastram-quickadd-popover" id="quickAddPopover-{{ product.id }}">
+                                <div class="vastram-quickadd-popover-header">
+                                    <span>Select Options · {{ product.name|truncatechars:24 }}</span>
+                                    <button type="button" class="vastram-quickadd-popover-close" onclick="closeQuickAddPopover(this)" aria-label="Close variant selector">✕</button>
+                                </div>
+
+                                <div class="vastram-quickadd-stock-note">
+                                    {% if product.stock <= 5 %}
+                                        <span class="stock-alert-low">⚡ Only {{ product.stock }} piece{{ product.stock|pluralize }} available</span>
+                                    {% else %}
+                                        <span class="stock-alert-in">✓ {{ product.stock }} pieces available in stock</span>
+                                    {% endif %}
+                                </div>
+
+                                {% if product.sizes_list %}
+                                    <div class="vastram-quickadd-option-block">
+                                        <span class="vastram-quickadd-option-title">Size:</span>
+                                        <div class="vastram-quickadd-chip-group" data-variant-type="size">
+                                            {% for sz in product.sizes_list %}
+                                                <label class="vastram-quickadd-chip {% if forloop.first %}chip-active{% endif %}">
+                                                    <input type="radio" name="size" value="{{ sz }}" {% if forloop.first %}checked{% endif %} onchange="onQuickAddChipChange(this)">
+                                                    <span>{{ sz }}</span>
+                                                </label>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                {% endif %}
+
+                                {% if product.colors_list %}
+                                    <div class="vastram-quickadd-option-block">
+                                        <span class="vastram-quickadd-option-title">Colour:</span>
+                                        <div class="vastram-quickadd-chip-group" data-variant-type="color">
+                                            {% for col in product.colors_list %}
+                                                <label class="vastram-quickadd-chip {% if forloop.first %}chip-active{% endif %}">
+                                                    <input type="radio" name="color" value="{{ col }}" {% if forloop.first %}checked{% endif %} onchange="onQuickAddChipChange(this)">
+                                                    <span>{{ col }}</span>
+                                                </label>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                {% endif %}
+
+                                <!-- Quantity Selector -->
+                                <div class="vastram-quickadd-option-block">
+                                    <span class="vastram-quickadd-option-title">Quantity:</span>
+                                    <div class="vastram-quickadd-qty-stepper">
+                                        <button type="button" class="vastram-qty-btn" onclick="stepQuickAddQty(this, -1, {{ product.stock }})" aria-label="Decrease quantity">−</button>
+                                        <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" class="vastram-qty-input" readonly>
+                                        <button type="button" class="vastram-qty-btn" onclick="stepQuickAddQty(this, 1, {{ product.stock }})" aria-label="Increase quantity">+</button>
+                                        <span class="vastram-qty-max-hint">(Max: {{ product.stock }})</span>
+                                    </div>
+                                </div>
+
+                                <div class="vastram-quickadd-error-msg" style="display:none;"></div>
+
+                                <button type="submit" class="vastram-quickadd-confirm-btn">
+                                    Confirm &amp; Add to Bag
+                                </button>
+                            </div>
+
+                            <button type="button" class="shop-add-button vastram-quickadd-trigger-btn" onclick="openQuickAddPopover(this)">
+                                + QUICK ADD
+                            </button>
+                        </form>
+                    </div>
+                {% else %}
+                    <button type="button" class="shop-add-button out-of-stock-btn" disabled>
+                        OUT OF STOCK
+                    </button>
+                {% endif %}
+            </article>
+        {% empty %}
+            <div class="shop-empty">
+                <span>✦</span>
+                {% if search_query %}
+                    <h3>No Matching Pieces Found</h3>
+                    <p>
+                        We couldn't find any pieces matching "{{ search_query }}"
+                        {% if active_category %}in {{ active_category.name }}{% endif %}.
+                    </p>
+                    <a
+                        href="{% if active_category %}{% url 'category_collection' active_category.slug %}{% else %}{% url 'collections' %}?category=all{% endif %}"
+                        class="shop-empty-button"
+                    >
+                        CLEAR ALL FILTERS
+                    </a>
+                {% elif active_filters %}
+                    <h3>No Matching Pieces Found</h3>
+                    <p>
+                        No pieces currently match your selected filters. Try broadening your criteria.
+                    </p>
+                    <a
+                        href="{% if active_category %}{% url 'category_collection' active_category.slug %}{% else %}{% url 'collections' %}?category=all{% endif %}"
+                        class="shop-empty-button"
+                    >
+                        CLEAR ALL FILTERS
+                    </a>
+                {% else %}
+                    <h3>Collection Pieces Coming Soon</h3>
+                    <p>
+                        New styles for {% if active_category %}{{ active_category.name }}{% else %}this collection{% endif %}
+                        are being thoughtfully curated.
+                    </p>
+                    <a href="{% url 'collections' %}" class="shop-empty-button">
+                        EXPLORE ALL COLLECTIONS
+                    </a>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- LUXURY PAGINATION -->
+    {% if is_paginated %}
+    <nav class="vastram-pagination" aria-label="Collections Pagination">
+        <div class="vastram-pagination-container">
+            {% if page_obj.has_previous %}
+                <a
+                    href="?page={{ page_obj.previous_page_number }}{% if base_query_string %}&amp;{{ base_query_string }}{% endif %}"
+                    class="vastram-pagination-link vastram-pagination-prev"
+                    aria-label="Previous Page"
+                >
+                    <span aria-hidden="true">←</span>
+                    <span>PREVIOUS</span>
+                </a>
+            {% else %}
+                <span class="vastram-pagination-link vastram-pagination-prev disabled" aria-disabled="true">
+                    <span aria-hidden="true">←</span>
+                    <span>PREVIOUS</span>
+                </span>
+            {% endif %}
+
+            <div class="vastram-pagination-numbers">
+                {% for num in paginator.page_range %}
+                    {% if page_obj.number == num %}
+                        <span class="vastram-pagination-num active" aria-current="page">{{ num }}</span>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                        <a
+                            href="?page={{ num }}{% if base_query_string %}&amp;{{ base_query_string }}{% endif %}"
+                            class="vastram-pagination-num"
+                        >{{ num }}</a>
+                    {% elif num == 1 or num == paginator.num_pages %}
+                        <a
+                            href="?page={{ num }}{% if base_query_string %}&amp;{{ base_query_string }}{% endif %}"
+                            class="vastram-pagination-num"
+                        >{{ num }}</a>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            {% if page_obj.has_next %}
+                <a
+                    href="?page={{ page_obj.next_page_number }}{% if base_query_string %}&amp;{{ base_query_string }}{% endif %}"
+                    class="vastram-pagination-link vastram-pagination-next"
+                    aria-label="Next Page"
+                >
+                    <span>NEXT</span>
+                    <span aria-hidden="true">→</span>
+                </a>
+            {% else %}
+                <span class="vastram-pagination-link vastram-pagination-next disabled" aria-disabled="true">
+                    <span>NEXT</span>
+                    <span aria-hidden="true">→</span>
+                </span>
+            {% endif %}
+        </div>
+    </nav>
+    {% endif %}
+
+    <!-- MOBILE FILTER DRAWER BACKDROP & PANEL -->
+    <div class="vastram-filter-backdrop" id="vastramFilterOverlay" onclick="closeMobileFilterDrawer()" aria-hidden="true"></div>
+
+    <aside class="vastram-mobile-drawer" id="vastramFilterDrawer" role="dialog" aria-modal="true" aria-label="Filters and Sorting">
+        <div class="vastram-drawer-header">
+            <div class="vastram-drawer-header-title">
+                <span>REFINED DISCOVERY</span>
+                <h3>FILTERS &amp; SORT</h3>
+            </div>
+            <button type="button" class="vastram-drawer-close-btn" onclick="closeMobileFilterDrawer()" aria-label="Close filters">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+
+        <form method="get" action="{% if active_category %}{% url 'category_collection' active_category.slug %}{% else %}{% url 'collections' %}{% endif %}" class="vastram-drawer-form" id="mobileFilterForm">
+            {% if search_query %}
+                <input type="hidden" name="search" value="{{ search_query }}">
+            {% endif %}
+
+            <!-- Category Section (when browsing all) -->
+            {% if not active_category %}
+            <div class="vastram-drawer-section">
+                <span class="vastram-drawer-label">CATEGORY</span>
+                <div class="vastram-drawer-chips">
+                    <label class="vastram-drawer-chip {% if not selected_category or selected_category == 'all' %}active{% endif %}">
+                        <input type="radio" name="category" value="all" {% if not selected_category or selected_category == 'all' %}checked{% endif %}>
+                        <span>All Collections</span>
+                    </label>
+                    {% for cat in categories %}
+                        <label class="vastram-drawer-chip {% if selected_category == cat.slug %}active{% endif %}">
+                            <input type="radio" name="category" value="{{ cat.slug }}" {% if selected_category == cat.slug %}checked{% endif %}>
+                            <span>{{ cat.name }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Subcategory Section -->
+            {% if available_subcategories %}
+            <div class="vastram-drawer-section">
+                <span class="vastram-drawer-label">SUBCATEGORY</span>
+                <div class="vastram-drawer-chips">
+                    <label class="vastram-drawer-chip {% if not selected_subcategory %}active{% endif %}">
+                        <input type="radio" name="subcategory" value="" {% if not selected_subcategory %}checked{% endif %}>
+                        <span>All</span>
+                    </label>
+                    {% for subcat in available_subcategories %}
+                        <label class="vastram-drawer-chip {% if selected_subcategory == subcat.slug %}active{% endif %}">
+                            <input type="radio" name="subcategory" value="{{ subcat.slug }}" {% if selected_subcategory == subcat.slug %}checked{% endif %}>
+                            <span>{{ subcat.name }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Sort Section -->
+            <div class="vastram-drawer-section">
+                <span class="vastram-drawer-label">SORT BY</span>
+                <select name="sort" class="vastram-drawer-select">
+                    <option value="" {% if not selected_sort %}selected{% endif %}>Sort: Curated</option>
+                    <option value="newest" {% if selected_sort == "newest" %}selected{% endif %}>Newest Arrivals</option>
+                    <option value="popularity" {% if selected_sort == "popularity" or selected_sort == "bestseller" %}selected{% endif %}>Popularity / Bestsellers</option>
+                    <option value="featured" {% if selected_sort == "featured" %}selected{% endif %}>Featured Pieces</option>
+                    <option value="price-low" {% if selected_sort == "price-low" %}selected{% endif %}>Price: Low to High</option>
+                    <option value="price-high" {% if selected_sort == "price-high" %}selected{% endif %}>Price: High to Low</option>
+                </select>
+            </div>
+
+            <!-- Price Range Section -->
+            <div class="vastram-drawer-section">
+                <span class="vastram-drawer-label">PRICE RANGE</span>
+                <div class="vastram-drawer-price-inputs">
+                    <div class="vastram-drawer-input-wrap">
+                        <span class="vastram-input-curr">₹</span>
+                        <input type="number" name="min_price" value="{{ selected_min_price }}" placeholder="Min" min="0" step="100">
+                    </div>
+                    <span class="vastram-drawer-sep">to</span>
+                    <div class="vastram-drawer-input-wrap">
+                        <span class="vastram-input-curr">₹</span>
+                        <input type="number" name="max_price" value="{{ selected_max_price }}" placeholder="Max" min="0" step="100">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Size Section -->
+            {% if available_sizes %}
+            <div class="vastram-drawer-section">
+                <span class="vastram-drawer-label">SIZE</span>
+                <div class="vastram-drawer-chips">
+                    <label class="vastram-drawer-chip {% if not selected_size %}active{% endif %}">
+                        <input type="radio" name="size" value="" {% if not selected_size %}checked{% endif %}>
+                        <span>All</span>
+                    </label>
+                    {% for sz in available_sizes %}
+                        <label class="vastram-drawer-chip {% if selected_size == sz %}active{% endif %}">
+                            <input type="radio" name="size" value="{{ sz }}" {% if selected_size == sz %}checked{% endif %}>
+                            <span>{{ sz }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Color Section -->
+            {% if available_colors %}
+            <div class="vastram-drawer-section">
+                <span class="vastram-drawer-label">COLOUR</span>
+                <div class="vastram-drawer-chips">
+                    <label class="vastram-drawer-chip {% if not selected_color %}active{% endif %}">
+                        <input type="radio" name="color" value="" {% if not selected_color %}checked{% endif %}>
+                        <span>All</span>
+                    </label>
+                    {% for col in available_colors %}
+                        <label class="vastram-drawer-chip {% if selected_color == col %}active{% endif %}">
+                            <input type="radio" name="color" value="{{ col }}" {% if selected_color == col %}checked{% endif %}>
+                            <span>{{ col }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- In Stock Switch -->
+            <div class="vastram-drawer-section">
+                <label class="vastram-drawer-toggle-label">
+                    <span>In Stock Only</span>
+                    <input type="checkbox" name="in_stock" value="1" {% if in_stock_only %}checked{% endif %} class="vastram-toggle-checkbox">
+                    <span class="vastram-toggle-switch"></span>
+                </label>
+            </div>
+
+            <!-- Sticky Bottom Actions -->
+            <div class="vastram-drawer-actions">
+                <a href="{% if active_category %}{% url 'category_collection' active_category.slug %}{% else %}{% url 'collections' %}?category=all{% endif %}" class="vastram-drawer-clear-btn">
+                    CLEAR ALL
+                </a>
+                <button type="submit" class="vastram-drawer-apply-btn">
+                    APPLY FILTERS
+                </button>
+            </div>
+        </form>
+    </aside>
+
+</section>
+
+<!-- =====================================================
+     COLLECTION BOTTOM BANNER
+===================================================== -->
+<section class="shop-bottom">
+    <span>THE VASTRAM EDIT</span>
+    <h2>
+        Crafted for<br>
+        <em>Every Moment</em>
+    </h2>
+    <a href="{% url 'collections' %}" class="shop-bottom-button">
+        View All Collections
+    </a>
+</section>
+
+<style>
+.shop-breadcrumb {
+    margin-bottom: 18px;
+}
+
+.shop-breadcrumb a {
+    color: #B06A47;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: color 0.25s ease;
+}
+
+.shop-breadcrumb a:hover {
+    color: #2E1A11;
+}
+
+.shop-wishlist.wishlist-active {
+    color: #B06A47;
+    background: #fff;
+}
+
+/* ============================================================
+   SCOPED STYLES: ADVANCED FILTER BAR & QUICK ADD
+   ============================================================ */
+.vastram-filter-bar {
+    margin: -10px 0 24px;
+    padding: 14px 18px;
+    background: #FBF5EE;
+    border: 1px solid #E6D5C3;
+    border-radius: 4px;
+}
+
+.vastram-filter-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    width: 100%;
+}
+
+.vastram-filter-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.vastram-filter-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #7A5E4E;
+}
+
+.vastram-filter-input {
+    width: 78px;
+    padding: 5px 8px;
+    font-size: 12px;
+    border: 1px solid #DFCBB6;
+    background: #fff;
+    color: #2E1A11;
+    outline: none;
+    border-radius: 2px;
+}
+
+.vastram-filter-input:focus,
+.vastram-filter-select:focus {
+    border-color: #B06A47;
+}
+
+.vastram-filter-sep {
+    color: #a89c90;
+    font-size: 12px;
+}
+
+.vastram-filter-select {
+    padding: 5px 10px;
+    font-size: 12px;
+    border: 1px solid #DFCBB6;
+    background: #fff;
+    color: #2E1A11;
+    outline: none;
+    border-radius: 2px;
+}
+
+.vastram-filter-checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    color: #2E1A11;
+    margin: 0;
+}
+
+.vastram-filter-checkbox {
+    accent-color: #B06A47;
+}
+
+.vastram-filter-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+}
+
+.vastram-filter-apply-btn {
+    background: #2E1A11;
+    color: #fff;
+    border: none;
+    padding: 6px 14px;
+    font-size: 11px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.vastram-filter-apply-btn:hover {
+    background: #B06A47;
+}
+
+.vastram-filter-clear-link {
+    font-size: 11px;
+    text-transform: uppercase;
+    color: #B06A47;
+    text-decoration: underline;
+    font-weight: 600;
+}
+
+/* Quick Add Component */
+.vastram-quickadd-container {
+    position: relative;
+    width: 100%;
+}
+
+.vastram-quickadd-popover {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    border: 1px solid #E6D5C3;
+    box-shadow: 0 8px 24px rgba(20, 18, 16, 0.14);
+    padding: 14px;
+    z-index: 40;
+    text-align: left;
+    border-radius: 3px;
+}
+
+.vastram-quickadd-popover.popover-open {
+    display: block;
+    animation: quickAddFadeIn 0.2s ease;
+}
+
+@keyframes quickAddFadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.vastram-quickadd-popover-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #EDE0D1;
+}
+
+.vastram-quickadd-popover-header span {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #2E1A11;
+}
+
+.vastram-quickadd-popover-close {
+    background: none;
+    border: none;
+    font-size: 14px;
+    color: #7A5E4E;
+    cursor: pointer;
+    padding: 0 4px;
+}
+
+.vastram-quickadd-option-block {
+    margin-bottom: 10px;
+}
+
+.vastram-quickadd-option-title {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #7A5E4E;
+    display: block;
+    margin-bottom: 5px;
+}
+
+.vastram-quickadd-chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.vastram-quickadd-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 9px;
+    font-size: 11px;
+    border: 1px solid #DFCBB6;
+    background: #faf7f2;
+    cursor: pointer;
+    margin: 0;
+    transition: all 0.15s ease;
+}
+
+.vastram-quickadd-chip.chip-active {
+    background: #2E1A11;
+    color: #fff;
+    border-color: #2E1A11;
+}
+
+.vastram-quickadd-confirm-btn {
+    width: 100%;
+    background: #B06A47;
+    color: #fff;
+    border: none;
+    padding: 8px;
+    font-size: 11px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 4px;
+    transition: background 0.2s ease;
+}
+
+.vastram-quickadd-confirm-btn:hover {
+    background: #8D4B2A;
+}
+
+/* Card Sizes & Stock Availability */
+.shop-product-sizes {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 6px 0 2px;
+    flex-wrap: wrap;
+}
+
+.shop-sizes-kicker {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #7A5E4E;
+    text-transform: uppercase;
+}
+
+.shop-sizes-chips {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.shop-size-tag {
+    display: inline-block;
+    padding: 1px 5px;
+    font-size: 10px;
+    background: #FBF5EE;
+    border: 1px solid #E6D5C3;
+    color: #4e4741;
+    border-radius: 2px;
+}
+
+.shop-colors-kicker {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #7A5E4E;
+    text-transform: uppercase;
+}
+
+.shop-stock-status {
+    margin: 6px 0 10px;
+    display: flex;
+    align-items: center;
+}
+
+.stock-badge {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.stock-badge.in-stock {
+    color: #2e7d32;
+}
+
+.stock-badge.low-stock {
+    color: #B06A47;
+}
+
+.stock-badge.out-of-stock {
+    color: #c0392b;
+}
+
+.out-of-stock-btn {
+    background: #E6D5C3 !important;
+    color: #7A5E4E !important;
+    border-color: #E6D5C3 !important;
+    cursor: not-allowed !important;
+}
+
+/* Quick Add Stepper & Variant Selectors */
+.vastram-quickadd-stock-note {
+    font-size: 11px;
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #EDE0D1;
+}
+
+.stock-alert-low {
+    color: #B06A47;
+    font-weight: 600;
+}
+
+.stock-alert-in {
+    color: #2e7d32;
+    font-weight: 500;
+}
+
+.vastram-quickadd-qty-stepper {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.vastram-qty-btn {
+    width: 32px;
+    height: 32px;
+    border: 1px solid #DFCBB6;
+    background: #faf7f2;
+    color: #2E1A11;
+    font-size: 16px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.15s ease;
+}
+
+.vastram-qty-btn:hover {
+    background: #2E1A11;
+    color: #fff;
+    border-color: #2E1A11;
+}
+
+.vastram-qty-input {
+    width: 44px;
+    height: 32px;
+    text-align: center;
+    border: 1px solid #DFCBB6;
+    background: #fff;
+    color: #2E1A11;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 2px;
+    outline: none;
+}
+
+.vastram-qty-max-hint {
+    font-size: 10px;
+    color: #7A5E4E;
+    margin-left: 4px;
+}
+
+.vastram-quickadd-error-msg {
+    color: #c0392b;
+    font-size: 11px;
+    margin-top: 6px;
+    padding: 4px 8px;
+    background: #fdf2f2;
+    border: 1px solid #f5c6cb;
+    border-radius: 2px;
+}
+
+/* Luxury Toast Notification */
+.vastram-toast {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    background: #2E1A11;
+    color: #FBF5EE;
+    border-left: 3px solid #B06A47;
+    padding: 14px 22px;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.22);
+    z-index: 100000;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    animation: toastSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.vastram-toast-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.vastram-toast-body strong {
+    font-size: 12px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: #FFFDF9;
+}
+
+.vastram-toast-body span {
+    font-size: 12px;
+    color: #DFCBB6;
+}
+
+.vastram-toast-link {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #e5b98a;
+    text-decoration: underline;
+    margin-left: auto;
+    white-space: nowrap;
+    transition: color 0.2s ease;
+}
+
+.vastram-toast-link:hover {
+    color: #fff;
+}
+
+@keyframes toastSlideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================
+   ACTIVE FILTERS BAR & CHIPS
+   ============================================================ */
+.vastram-active-filters-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: -10px 0 20px;
+    padding: 10px 14px;
+    background: #faf7f2;
+    border: 1px solid #E6D5C3;
+    border-radius: 3px;
+}
+
+.vastram-active-filters-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #7A5E4E;
+}
+
+.vastram-active-filters-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.vastram-active-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #2E1A11;
+    color: #FFFDF9;
+    padding: 4px 10px;
+    font-size: 11px;
+    border-radius: 2px;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.vastram-active-chip:hover {
+    background: #B06A47;
+    color: #fff;
+}
+
+.vastram-active-chip-remove {
+    font-size: 11px;
+    font-weight: bold;
+    opacity: 0.8;
+}
+
+.vastram-clear-all-link {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #B06A47;
+    text-decoration: underline;
+    font-weight: 600;
+    margin-left: 6px;
+}
+
+.vastram-clear-all-link:hover {
+    color: #2E1A11;
+}
+
+/* ============================================================
+   SUBCATEGORIES BAR
+   ============================================================ */
+.shop-subcategories-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: -10px 0 24px;
+    padding: 8px 0;
+}
+
+.shop-subcategories-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #7A5E4E;
+}
+
+.shop-subcategories-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.shop-subcat-chip {
+    display: inline-block;
+    padding: 5px 12px;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: 1px solid #DFCBB6;
+    background: #fff;
+    color: #4e4741;
+    border-radius: 2px;
+    transition: all 0.2s ease;
+}
+
+.shop-subcat-chip:hover {
+    border-color: #B06A47;
+    color: #B06A47;
+}
+
+.shop-subcat-chip.active {
+    background: #2E1A11;
+    border-color: #2E1A11;
+    color: #fff;
+}
+
+/* ============================================================
+   MOBILE FILTER TRIGGER BUTTON
+   ============================================================ */
+.vastram-mobile-filter-trigger {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 18px;
+    background: #2E1A11;
+    color: #FFFDF9;
+    border: none;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 44px;
+    border-radius: 2px;
+    transition: background 0.2s ease;
+}
+
+.vastram-mobile-filter-trigger:hover,
+.vastram-mobile-filter-trigger:focus {
+    background: #B06A47;
+}
+
+.vastram-mobile-filter-count {
+    background: #B06A47;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ============================================================
+   MOBILE FILTER DRAWER & BACKDROP
+   ============================================================ */
+.vastram-filter-backdrop {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(18, 14, 12, 0.6);
+    backdrop-filter: blur(2px);
+    z-index: 100010;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.vastram-filter-backdrop.active {
+    display: block;
+    opacity: 1;
+}
+
+.vastram-mobile-drawer {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-width: 380px;
+    background: #FBF5EE;
+    box-shadow: -8px 0 32px rgba(0, 0, 0, 0.25);
+    z-index: 100020;
+    transform: translateX(100%);
+    transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    visibility: hidden;
+}
+
+.vastram-mobile-drawer.drawer-open {
+    transform: translateX(0);
+    visibility: visible;
+}
+
+.vastram-drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 22px;
+    border-bottom: 1px solid #E6D5C3;
+    background: #F6ECE1;
+}
+
+.vastram-drawer-header-title span {
+    display: block;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #B06A47;
+}
+
+.vastram-drawer-header-title h3 {
+    margin: 3px 0 0;
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    color: #2E1A11;
+}
+
+.vastram-drawer-close-btn {
+    background: none;
+    border: none;
+    color: #2E1A11;
+    cursor: pointer;
+    padding: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.vastram-drawer-form {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.vastram-drawer-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border-bottom: 1px solid #ede4d8;
+    padding-bottom: 16px;
+}
+
+.vastram-drawer-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #7A5E4E;
+}
+
+.vastram-drawer-select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #DFCBB6;
+    background: #fff;
+    color: #2E1A11;
+    font-size: 13px;
+    border-radius: 2px;
+    min-height: 44px;
+}
+
+.vastram-drawer-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.vastram-drawer-chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 6px 14px;
+    background: #fff;
+    border: 1px solid #DFCBB6;
+    border-radius: 2px;
+    font-size: 12px;
+    color: #2E1A11;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.vastram-drawer-chip input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.vastram-drawer-chip:has(input:checked),
+.vastram-drawer-chip.active {
+    background: #2E1A11;
+    border-color: #2E1A11;
+    color: #fff;
+}
+
+.vastram-drawer-price-inputs {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.vastram-drawer-input-wrap {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+}
+
+.vastram-input-curr {
+    position: absolute;
+    left: 10px;
+    color: #7A5E4E;
+    font-size: 13px;
+}
+
+.vastram-drawer-input-wrap input {
+    width: 100%;
+    padding: 10px 10px 10px 24px;
+    border: 1px solid #DFCBB6;
+    background: #fff;
+    color: #2E1A11;
+    font-size: 13px;
+    border-radius: 2px;
+    min-height: 44px;
+}
+
+.vastram-drawer-sep {
+    color: #7A5E4E;
+    font-size: 12px;
+}
+
+.vastram-drawer-toggle-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    font-size: 13px;
+    color: #2E1A11;
+    min-height: 40px;
+}
+
+.vastram-toggle-checkbox {
+    position: absolute;
+    opacity: 0;
+}
+
+.vastram-toggle-switch {
+    width: 44px;
+    height: 24px;
+    background: #DFCBB6;
+    border-radius: 24px;
+    position: relative;
+    transition: background 0.25s ease;
+}
+
+.vastram-toggle-switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 20px;
+    height: 20px;
+    background: #fff;
+    border-radius: 50%;
+    transition: transform 0.25s ease;
+}
+
+.vastram-toggle-checkbox:checked + .vastram-toggle-switch {
+    background: #B06A47;
+}
+
+.vastram-toggle-checkbox:checked + .vastram-toggle-switch::after {
+    transform: translateX(20px);
+}
+
+.vastram-drawer-actions {
+    position: sticky;
+    bottom: 0;
+    background: #FBF5EE;
+    padding: 16px 0 0;
+    border-top: 1px solid #ede4d8;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: auto;
+}
+
+.vastram-drawer-clear-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    border: 1px solid #2E1A11;
+    background: transparent;
+    color: #2E1A11;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.vastram-drawer-clear-btn:hover {
+    background: #EDE0D1;
+}
+
+.vastram-drawer-apply-btn {
+    flex: 1.6;
+    min-height: 46px;
+    border: none;
+    background: #2E1A11;
+    color: #FFFDF9;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.vastram-drawer-apply-btn:hover {
+    background: #B06A47;
+}
+
+/* ============================================================
+   PAGINATION STYLING
+   ============================================================ */
+.vastram-pagination {
+    margin: 45px auto 10px;
+    padding-top: 25px;
+    border-top: 1px solid #E6D5C3;
+    display: flex;
+    justify-content: center;
+}
+
+.vastram-pagination-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.vastram-pagination-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 18px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: #2E1A11;
+    background: #FBF5EE;
+    border: 1px solid #DFCBB6;
+    border-radius: 2px;
+    min-height: 44px;
+    transition: all 0.2s ease;
+}
+
+.vastram-pagination-link:hover:not(.disabled) {
+    background: #2E1A11;
+    color: #FFFDF9;
+    border-color: #2E1A11;
+}
+
+.vastram-pagination-link.disabled {
+    color: #b0a498;
+    background: #FBF5EE;
+    border-color: #E6D5C3;
+    cursor: not-allowed;
+}
+
+.vastram-pagination-numbers {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.vastram-pagination-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    height: 40px;
+    padding: 0 6px;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    color: #2E1A11;
+    background: #FBF5EE;
+    border: 1px solid #DFCBB6;
+    border-radius: 2px;
+    transition: all 0.2s ease;
+}
+
+.vastram-pagination-num:hover:not(.active) {
+    background: #EDE0D1;
+    border-color: #B06A47;
+}
+
+.vastram-pagination-num.active {
+    background: #2E1A11;
+    color: #FFFDF9;
+    border-color: #2E1A11;
+    font-weight: 600;
+}
+
+/* ============================================================
+   RESPONSIVE BREAKPOINTS (MOBILE FILTER & LAYOUT)
+   ============================================================ */
+@media (max-width: 768px) {
+    .vastram-filter-bar {
+        display: none;
+    }
+
+    .shop-controls {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .shop-search {
+        width: 100%;
+    }
+
+    .shop-sort {
+        display: none; /* Embedded in mobile drawer */
+    }
+
+    .vastram-mobile-filter-trigger {
+        display: inline-flex;
+        width: 100%;
+    }
+
+    .vastram-mobile-drawer {
+        max-width: 100%;
+    }
+
+    .vastram-pagination-container {
+        gap: 8px;
+    }
+
+    .vastram-pagination-link {
+        padding: 8px 12px;
+        font-size: 10px;
+    }
+
+    .vastram-pagination-num {
+        min-width: 36px;
+        height: 36px;
+        font-size: 12px;
+    }
+}
+</style>
+
+<script>
+/* Mobile Filter Drawer open / close handlers */
+function openMobileFilterDrawer() {
+    var drawer = document.getElementById("vastramFilterDrawer");
+    var overlay = document.getElementById("vastramFilterOverlay");
+    if (drawer) drawer.classList.add("drawer-open");
+    if (overlay) overlay.classList.add("active");
+    document.body.style.overflow = "hidden";
+}
+
+function closeMobileFilterDrawer() {
+    var drawer = document.getElementById("vastramFilterDrawer");
+    var overlay = document.getElementById("vastramFilterOverlay");
+    if (drawer) drawer.classList.remove("drawer-open");
+    if (overlay) overlay.classList.remove("active");
+    document.body.style.overflow = "";
+}
+
+document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape") {
+        closeMobileFilterDrawer();
+    }
+});
+function getCsrfToken() {
+    var input = document.querySelector("[name=csrfmiddlewaretoken]");
+    if (input) return input.value;
+    var match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+    return match ? decodeURIComponent(match[1]) : "";
+}
+
+function toggleCollectionWishlist(button, productId) {
+    fetch("/wishlist/toggle/" + productId + "/", {
+        method: "POST",
+        headers: {
+            "X-Requested-With": "XMLHttpRequest",
+            "X-CSRFToken": getCsrfToken()
+        }
+    })
+    .then(function(res) { return res.json(); })
+    .then(function(data) {
+        if (data.wishlisted) {
+            button.classList.add("wishlist-active");
+            button.innerHTML = "♥";
+        } else {
+            button.classList.remove("wishlist-active");
+            button.innerHTML = "♡";
+        }
+        var navBadge = document.getElementById("navWishlistCount");
+        if (navBadge) {
+            navBadge.textContent = data.wishlist_count;
+            navBadge.style.display = data.wishlist_count > 0 ? "flex" : "none";
+        }
+    });
+}
+
+function openQuickAddPopover(btn) {
+    var container = btn.closest('.vastram-quickadd-container');
+    if (!container) return;
+    var popover = container.querySelector('.vastram-quickadd-popover');
+    if (!popover) return;
+
+    var isOpen = popover.classList.contains('popover-open');
+    document.querySelectorAll('.vastram-quickadd-popover.popover-open').forEach(function(p) {
+        p.classList.remove('popover-open');
+    });
+    if (!isOpen) {
+        popover.classList.add('popover-open');
+    }
+}
+
+function closeQuickAddPopover(btn) {
+    var popover = btn.closest('.vastram-quickadd-popover');
+    if (popover) {
+        popover.classList.remove('popover-open');
+    }
+}
+
+function stepQuickAddQty(btn, delta, maxStock) {
+    var stepper = btn.closest('.vastram-quickadd-qty-stepper');
+    if (!stepper) return;
+    var input = stepper.querySelector('input[name=quantity]');
+    if (!input) return;
+    var current = parseInt(input.value, 10) || 1;
+    var max = maxStock || parseInt(input.max, 10) || 99;
+    var min = parseInt(input.min, 10) || 1;
+    var nextVal = current + delta;
+    if (nextVal >= min && nextVal <= max) {
+        input.value = nextVal;
+    }
+}
+
+function onQuickAddChipChange(radio) {
+    var group = radio.closest('.vastram-quickadd-chip-group');
+    if (group) {
+        group.querySelectorAll('.vastram-quickadd-chip').forEach(function(chip) {
+            chip.classList.remove('chip-active');
+        });
+        radio.closest('.vastram-quickadd-chip').classList.add('chip-active');
+    }
+}
+
+function showVastramToast(message, isError) {
+    var existing = document.querySelector('.vastram-toast');
+    if (existing) existing.remove();
+
+    var toast = document.createElement('div');
+    toast.className = 'vastram-toast' + (isError ? ' vastram-toast-error' : '');
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'polite');
+
+    var icon = isError ? '⚠️' : '✦';
+    var title = isError ? 'Unable to Add to Bag' : 'Added to Bag';
+    var actionHtml = isError ? '' : '<a href="/cart/" class="vastram-toast-link">View Bag →</a>';
+
+    toast.innerHTML = '<span class="vastram-toast-icon" style="color:' + (isError ? '#ff7675' : '#B06A47') + '; font-size:16px;">' + icon + '</span>' +
+                      '<div class="vastram-toast-body">' +
+                          '<strong>' + title + '</strong>' +
+                          '<span>' + message + '</span>' +
+                      '</div>' +
+                      actionHtml;
+
+    document.body.appendChild(toast);
+
+    setTimeout(function() {
+        toast.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(10px)';
+        setTimeout(function() { toast.remove(); }, 400);
+    }, 3800);
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Quick Add form handler
+    document.querySelectorAll('.vastram-quickadd-form').forEach(function(form) {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            var popover = form.querySelector('.vastram-quickadd-popover');
+            var triggerBtn = form.querySelector('.vastram-quickadd-trigger-btn');
+            var confirmBtn = form.querySelector('.vastram-quickadd-confirm-btn');
+            var errorBox = form.querySelector('.vastram-quickadd-error-msg');
+            var submitter = e.submitter;
+
+            if (errorBox) {
+                errorBox.style.display = 'none';
+                errorBox.textContent = '';
+            }
+
+            // Check variant selection if options exist in popover
+            var sizeGroup = form.querySelector('[data-variant-type=size]');
+            if (sizeGroup) {
+                var sizeChecked = sizeGroup.querySelector('input[type=radio]:checked');
+                if (!sizeChecked) {
+                    if (errorBox) {
+                        errorBox.textContent = 'Please select a size.';
+                        errorBox.style.display = 'block';
+                    }
+                    showVastramToast('Please select a size.', true);
+                    return;
+                }
+            }
+
+            var colorGroup = form.querySelector('[data-variant-type=color]');
+            if (colorGroup) {
+                var colorChecked = colorGroup.querySelector('input[type=radio]:checked');
+                if (!colorChecked) {
+                    if (errorBox) {
+                        errorBox.textContent = 'Please select a colour.';
+                        errorBox.style.display = 'block';
+                    }
+                    showVastramToast('Please select a colour.', true);
+                    return;
+                }
+            }
+
+            var formData = new FormData(form);
+            var productName = form.dataset.productName || 'Piece';
+            var activeBtn = submitter || confirmBtn || triggerBtn;
+            if (activeBtn) activeBtn.disabled = true;
+
+            fetch(form.action, {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: formData
+            })
+            .then(function(res) {
+                return res.json().then(function(data) {
+                    return { status: res.status, ok: res.ok, data: data };
+                });
+            })
+            .then(function(result) {
+                if (activeBtn) activeBtn.disabled = false;
+                if (result.ok && result.data.success) {
+                    if (popover) popover.classList.remove('popover-open');
+                    if (triggerBtn) {
+                        var origText = triggerBtn.textContent;
+                        triggerBtn.textContent = '✓ ADDED';
+                        triggerBtn.style.background = '#8D4B2A';
+                        setTimeout(function() {
+                            triggerBtn.textContent = origText;
+                            triggerBtn.style.background = '';
+                        }, 2000);
+                    }
+                    showVastramToast(result.data.message || ('Added ' + productName + ' to your shopping bag.'));
+                    document.querySelectorAll('.cart-count').forEach(function(el) {
+                        el.textContent = result.data.cart_count;
+                        el.style.display = result.data.cart_count > 0 ? 'inline-flex' : 'none';
+                    });
+                } else {
+                    var errMsg = (result.data && result.data.error) ? result.data.error : 'Could not add piece to bag.';
+                    if (errorBox) {
+                        errorBox.textContent = errMsg;
+                        errorBox.style.display = 'block';
+                    }
+                    showVastramToast(errMsg, true);
+                }
+            })
+            .catch(function() {
+                if (activeBtn) activeBtn.disabled = false;
+                form.submit();
+            });
+        });
+    });
+
+    // Close quick add popover when clicking outside
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.vastram-quickadd-container')) {
+            document.querySelectorAll('.vastram-quickadd-popover.popover-open').forEach(function(p) {
+                p.classList.remove('popover-open');
+            });
+        }
+    });
+});
+</script>
+
+{% endblock %}

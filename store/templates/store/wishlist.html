@@ -1,0 +1,88 @@
+{% extends "store/base.html" %}
+{% load static %}
+
+{% block title %}My Wishlist | Vastram Studios{% endblock %}
+
+{% block content %}
+<section class="shop-hero" style="min-height:280px; padding:55px 5%;">
+    <div class="shop-hero-content">
+        <span>SAVED CURATIONS</span>
+        <h1>Your <em>Wishlist</em></h1>
+        <p>Pieces you have saved to revisit and make yours.</p>
+    </div>
+</section>
+
+<section class="shop-section">
+    <div class="shop-results-header" style="margin-top:0;">
+        <div>
+            <span>SAVED ITEMS</span>
+            <h2>Wishlist Pieces</h2>
+        </div>
+        <p>{{ products|length }} Piece{{ products|length|pluralize }}</p>
+    </div>
+
+    <div class="shop-product-grid">
+        {% for product in products %}
+            <article class="shop-product-card">
+                <div class="shop-product-image">
+                    <form method="post" action="{% url 'toggle_wishlist' product.id %}" style="margin:0;">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{% url 'wishlist' %}">
+                        <button type="submit" class="shop-wishlist" aria-label="Remove from wishlist" title="Remove from wishlist">
+                            ♥
+                        </button>
+                    </form>
+
+                    <a href="{% url 'product_detail' product.id %}">
+                        {% if product.image %}
+                            <img src="{{ product.image }}" alt="{{ product.name }}" loading="lazy">
+                        {% else %}
+                            <div class="shop-no-image">VASTRAM</div>
+                        {% endif %}
+                    </a>
+
+                    <a href="{% url 'product_detail' product.id %}" class="shop-view-product">
+                        VIEW PIECE
+                    </a>
+                </div>
+
+                <div class="shop-product-info">
+                    <div>
+                        <h3>
+                            <a href="{% url 'product_detail' product.id %}">{{ product.name }}</a>
+                        </h3>
+                        <p>{{ product.category.name }}</p>
+                    </div>
+                    <div class="shop-price">
+                        {% if product.discount_price is not None %}
+                            <strong>₹{{ product.discount_price|floatformat:0 }}</strong>
+                            <del>₹{{ product.price|floatformat:0 }}</del>
+                        {% else %}
+                            <strong>₹{{ product.price|floatformat:0 }}</strong>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if product.stock > 0 %}
+                    <form method="post" action="{% url 'add_to_cart' product.id %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="quantity" value="1">
+                        <button type="submit" class="shop-add-button">ADD TO BAG</button>
+                    </form>
+                {% else %}
+                    <button type="button" class="shop-add-button" disabled>OUT OF STOCK</button>
+                {% endif %}
+            </article>
+        {% empty %}
+            <div class="shop-empty">
+                <span>♡</span>
+                <h3>Your Wishlist Is Empty</h3>
+                <p>Tap the heart icon on any piece across our collections to save it here.</p>
+                <a href="{% url 'collections' %}" class="shop-empty-button">
+                    EXPLORE COLLECTIONS
+                </a>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

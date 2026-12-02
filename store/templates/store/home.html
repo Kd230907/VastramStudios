@@ -1,0 +1,268 @@
+
+{% extends "store/base.html" %}
+{% load static %}
+
+{% block title %}
+VASTRAM | Contemporary Fashion
+{% endblock %}
+
+{% block content %}
+
+<!-- ==================== HERO ==================== -->
+
+<section class="vastram-fashion-hero home-hero">
+
+    <img
+        src="{% static 'store/images/vs-logo2.0.png' %}"
+        alt="Vastram Studios fashion collection"
+        class="fashion-hero-bg"
+    >
+
+    <div class="fashion-hero-overlay"></div>
+
+    <div class="home-hero-copy">
+
+        <h1>
+            Style that feels<br>
+            <em>uniquely yours.</em>
+        </h1>
+
+        <p class="home-hero-description">
+            Discover timeless silhouettes and thoughtfully chosen styles
+            made for the way you live.
+        </p>
+
+        <div class="hero-action">
+            <a href="{% url 'collections' %}" class="hero-shop-btn">
+                Explore Collection <span aria-hidden="true">↗</span>
+            </a>
+        </div>
+    </div>
+
+    <span class="home-hero-index">
+        VASTRAM STUDIOS · EST. IN STYLE
+    </span>
+
+</section>
+
+
+<!-- ==================== BRAND INTRO ==================== -->
+
+<section class="home-brand-intro">
+
+    <p class="home-brand-overline">LESS, BUT BETTER</p>
+
+    <h2>
+        Wear your story.<br>
+        <em>Make it timeless.</em>
+    </h2>
+
+    <p>
+        A considered edit of contemporary fashion, designed to bring
+        effortless elegance to every moment.
+    </p>
+
+    <span class="home-intro-line" aria-hidden="true"></span>
+
+</section>
+
+
+<!-- ==================== COLLECTIONS ==================== -->
+
+<section class="section section-ivory home-collections">
+
+    <div class="section-heading home-section-heading">
+        <p class="eyebrow">DISCOVER VASTRAM</p>
+        <h2>Find Your <em>Expression</em></h2>
+
+        <p class="home-section-subtitle">
+            Explore the collections that speak to your personal style.
+        </p>
+    </div>
+
+    <div class="category-grid">
+
+        {% for category in categories %}
+
+        <a
+            href="{% url 'collections' %}?category={{ category.slug|urlencode }}"
+            class="category-card"
+            aria-label="Explore {{ category.name }} collection"
+        >
+
+            {% if category.image %}
+                <img
+                    src="{{ category.image }}"
+                    alt="{{ category.name }} collection"
+                    loading="lazy"
+                >
+            {% else %}
+                <div class="category-placeholder">
+                    {{ category.name }}
+                </div>
+            {% endif %}
+
+            <div class="category-content">
+                <p>THE VASTRAM EDIT</p>
+                <h3>{{ category.name }}</h3>
+
+                <span>
+                    Discover Collection
+                    <b aria-hidden="true">↗</b>
+                </span>
+            </div>
+
+        </a>
+
+        {% empty %}
+
+        <div class="no-products">
+            <h3>Collections Coming Soon</h3>
+            <p>
+                Beautiful Vastram collections are on their way.
+            </p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="home-section-footer">
+        <a href="{% url 'collections' %}" class="home-text-link">
+            View All Collections <span aria-hidden="true">→</span>
+        </a>
+    </div>
+
+</section>
+
+
+<!-- ==================== FEATURED PRODUCTS ==================== -->
+
+<section class="section section-cream home-featured">
+
+    <div class="section-heading home-section-heading">
+        <p class="eyebrow">CURATED FOR YOU</p>
+        <h2>The Vastram <em>Edit</em></h2>
+
+        <p class="home-section-subtitle">
+            Pieces worth reaching for, season after season.
+        </p>
+    </div>
+
+    <div class="product-grid">
+
+        {% for product in products|slice:":8" %}
+
+        <article class="collection-product home-product-card">
+
+            <a
+                href="{% url 'product_detail' product.id %}"
+                class="home-product-link"
+                aria-label="View {{ product.name }}"
+            >
+
+                <div class="collection-product-image">
+
+                    {% if product.is_new %}
+                        <span class="product-badge">NEW ARRIVAL</span>
+                    {% elif product.is_bestseller %}
+                        <span class="product-badge">BESTSELLER</span>
+                    {% endif %}
+
+                    {% if product.image %}
+                        <img
+                            src="{{ product.image }}"
+                            alt="{{ product.name }}"
+                            loading="lazy"
+                        >
+                    {% else %}
+                        <div class="product-placeholder">
+                            VASTRAM
+                        </div>
+                    {% endif %}
+
+                </div>
+
+            </a>
+
+            <div class="collection-product-info">
+
+                <div class="home-product-details">
+
+                    <p class="home-product-category">
+                        {{ product.category.name }}
+                    </p>
+
+                    <h3>
+                        <a href="{% url 'product_detail' product.id %}">
+                            {{ product.name }}
+                        </a>
+                    </h3>
+
+                </div>
+
+                <div class="product-price">
+
+                    {% if product.discount_price is not None %}
+                        <strong>₹{{ product.discount_price }}</strong>
+                        <span class="old-price">₹{{ product.price }}</span>
+                    {% else %}
+                        <strong>₹{{ product.price }}</strong>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            <a
+                href="{% url 'product_detail' product.id %}"
+                class="collection-cart"
+            >
+                Explore This Piece
+                <span aria-hidden="true">→</span>
+            </a>
+
+        </article>
+
+        {% empty %}
+
+        <div class="no-products">
+            <h3>Your Next Favourite Piece Awaits</h3>
+
+            <p>
+                Our newest curated pieces will be unveiled shortly.
+            </p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="home-section-footer">
+        <a href="{% url 'collections' %}" class="home-text-link">
+            Shop All Pieces <span aria-hidden="true">→</span>
+        </a>
+    </div>
+
+</section>
+
+
+<!-- ==================== BRAND SIGN-OFF ==================== -->
+
+<section class="home-signoff">
+
+    <p class="home-brand-overline">THE VASTRAM PHILOSOPHY</p>
+
+    <h2>
+        Elegance is not about more.<br>
+        <em>It is about meaning.</em>
+    </h2>
+
+    <a href="{% url 'collections' %}" class="home-signoff-link">
+        Discover Your Style
+        <span aria-hidden="true">↗</span>
+    </a>
+
+</section>
+
+{% endblock %}

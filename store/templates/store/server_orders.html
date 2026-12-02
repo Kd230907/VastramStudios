@@ -1,0 +1,80 @@
+{% extends "store/server_base.html" %}
+
+{% block title %}Manage Orders | Vastram Backend{% endblock %}
+{% block server_title %}Order Management{% endblock %}
+
+{% block server_content %}
+<div class="srv-panel">
+    <form method="get" style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:18px;">
+        <input type="text" name="q" value="{{ query }}" placeholder="Search order #, name, email or phone" class="srv-input" style="min-width:260px;">
+        <select name="status" class="srv-select">
+            <option value="">All Statuses</option>
+            {% for val, label in status_choices %}
+                <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="srv-btn">Filter</button>
+    </form>
+
+    <table class="srv-table">
+        <thead>
+            <tr>
+                <th>Order #</th>
+                <th>Customer &amp; Shipping</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th>Update Status &amp; Payment</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+                <tr>
+                    <td>
+                        <strong>#{{ order.id }}</strong><br>
+                        <small>{{ order.created_at|date:"d M Y, H:i" }}</small><br>
+                        <a href="{% url 'order_detail' order.id %}" style="color:#B06A47; font-size:11px;">Customer View →</a>
+                    </td>
+                    <td>
+                        <strong>{{ order.full_name }}</strong><br>
+                        <small>{{ order.email }} · {{ order.phone }}</small><br>
+                        <small>{{ order.address }}, {{ order.city }}, {{ order.state }} - {{ order.postal_code }}</small>
+                    </td>
+                    <td>
+                        {% for item in order.items.all %}
+                            <div>
+                                {{ item.product_name }} × {{ item.quantity }}
+                                {% if item.size or item.color %}
+                                    <small>({{ item.size }} {{ item.color }})</small>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </td>
+                    <td>
+                        <strong>₹{{ order.total_amount|floatformat:0 }}</strong><br>
+                        <small>{{ order.get_payment_method_display }}</small>
+                    </td>
+                    <td>
+                        <form method="post" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                            {% csrf_token %}
+                            <input type="hidden" name="order_id" value="{{ order.id }}">
+                            <select name="status" class="srv-select">
+                                {% for val, label in status_choices %}
+                                    <option value="{{ val }}" {% if order.status == val %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                            <select name="payment_status" class="srv-select">
+                                {% for val, label in payment_status_choices %}
+                                    <option value="{{ val }}" {% if order.payment_status == val %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit" class="srv-btn">Save</button>
+                        </form>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5">No matching orders found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

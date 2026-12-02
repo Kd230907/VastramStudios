@@ -1,0 +1,169 @@
+{% extends "store/base.html" %}
+
+{% block extra_head %}
+<style>
+.srv-wrap {
+    background: #F6ECE1;
+    min-height: 78vh;
+    padding: 40px 5% 80px;
+    color: #2E1A11;
+}
+.srv-inner {
+    max-width: 1320px;
+    margin: 0 auto;
+}
+.srv-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    border-bottom: 1px solid #DFCBB6;
+    padding-bottom: 20px;
+    margin-bottom: 24px;
+}
+.srv-kicker {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #B06A47;
+    font-weight: 700;
+}
+.srv-header h1 {
+    font-family: Georgia, serif;
+    font-weight: 400;
+    font-size: 32px;
+    margin: 6px 0 0;
+}
+.srv-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 28px;
+}
+.srv-nav a {
+    padding: 10px 16px;
+    border: 1px solid #DFCBB6;
+    background: #FFFDF9;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #3F2316;
+}
+.srv-nav a.active,
+.srv-nav a:hover {
+    background: #2E1A11;
+    border-color: #2E1A11;
+    color: #FFFDF9;
+}
+.srv-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+}
+.srv-card {
+    background: #FFFDF9;
+    border: 1px solid #e4d8c8;
+    padding: 20px;
+}
+.srv-card span {
+    display: block;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #7A5E4E;
+}
+.srv-card strong {
+    display: block;
+    font-family: Georgia, serif;
+    font-size: 28px;
+    font-weight: 400;
+    margin-top: 8px;
+    color: #2E1A11;
+}
+.srv-panel {
+    background: #FFFDF9;
+    border: 1px solid #e4d8c8;
+    padding: 24px;
+    margin-bottom: 24px;
+    overflow-x: auto;
+}
+.srv-panel h2 {
+    font-family: Georgia, serif;
+    font-weight: 400;
+    font-size: 22px;
+    margin: 0 0 16px;
+}
+.srv-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+.srv-table th,
+.srv-table td {
+    text-align: left;
+    padding: 12px 10px;
+    border-bottom: 1px solid #EDE0D1;
+    vertical-align: top;
+}
+.srv-table th {
+    font-size: 9px;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: #7A5E4E;
+}
+.srv-btn {
+    padding: 7px 14px;
+    border: 1px solid #2E1A11;
+    background: #2E1A11;
+    color: #FFFDF9;
+    font-size: 10px;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+.srv-btn:hover {
+    background: #B06A47;
+    border-color: #B06A47;
+}
+.srv-input,
+.srv-select {
+    padding: 7px 10px;
+    border: 1px solid #DFCBB6;
+    background: #FBF5EE;
+    font-family: inherit;
+    font-size: 12px;
+}
+</style>
+{% block server_head %}{% endblock %}
+{% endblock %}
+
+{% block content %}
+<section class="srv-wrap">
+    <div class="srv-inner">
+        <div class="srv-header">
+            <div>
+                <span class="srv-kicker">VASTRAM SERVER-SIDE BACKEND</span>
+                <h1>{% block server_title %}Store Operations{% endblock %}</h1>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <a href="/admin/" class="srv-btn" style="background:#B06A47; border-color:#B06A47;">Django Admin</a>
+                <a href="{% url 'home' %}" class="srv-btn">View Storefront</a>
+            </div>
+        </div>
+
+        <nav class="srv-nav">
+            <a href="{% url 'server_dashboard' %}" class="{% if request.resolver_match.url_name == 'server_dashboard' %}active{% endif %}">Overview</a>
+            <a href="{% url 'server_orders' %}" class="{% if request.resolver_match.url_name == 'server_orders' %}active{% endif %}">Orders</a>
+            <a href="{% url 'server_returns' %}" class="{% if request.resolver_match.url_name == 'server_returns' %}active{% endif %}">Returns &amp; Exchanges</a>
+            <a href="{% url 'server_products' %}" class="{% if request.resolver_match.url_name == 'server_products' %}active{% endif %}">Inventory &amp; Products</a>
+            <a href="{% url 'server_enquiries' %}" class="{% if request.resolver_match.url_name == 'server_enquiries' %}active{% endif %}">Enquiries</a>
+        </nav>
+
+        {% block server_content %}{% endblock %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends "store/base.html" %}
+{% load static %}
+
+{% block title %}
+Order Confirmed | VastramStudios
+{% endblock %}
+
+{% block content %}
+
+<section class="order-success-page">
+
+    <div class="order-success-card">
+
+        <div class="order-success-icon">
+            ✓
+        </div>
+
+        <p class="checkout-eyebrow">VASTRAMSTUDIOS</p>
+
+        <h1>THANK YOU FOR YOUR ORDER</h1>
+
+        <p class="order-success-message">
+            Your order has been saved successfully.
+            We appreciate your choosing VASTRAM.
+        </p>
+
+        <div class="order-reference">
+            <span>ORDER NUMBER</span>
+            <strong>#{{ order.id }}</strong>
+        </div>
+
+        <div class="order-success-details">
+
+            <div>
+                <span>Customer</span>
+                <strong>{{ order.full_name }}</strong>
+            </div>
+
+            <div>
+                <span>Payment Method</span>
+                <strong>{{ order.get_payment_method_display }} ({{ order.get_payment_status_display }})</strong>
+            </div>
+
+            <div>
+                <span>Order Status</span>
+                <strong>{{ order.get_status_display }}</strong>
+            </div>
+
+            <div>
+                <span>Total</span>
+                <strong>₹{{ order.total_amount|floatformat:0 }}</strong>
+            </div>
+
+        </div>
+
+        <h2>ORDER SUMMARY</h2>
+
+        {% for item in order.items.all %}
+
+            <div class="success-order-item">
+
+                <span>
+                    {{ item.product_name }} × {{ item.quantity }}
+                </span>
+
+                <strong>
+                    ₹{% widthratio item.price 1 item.quantity %}
+                </strong>
+
+            </div>
+
+        {% endfor %}
+
+        <a
+            href="{% url 'order_detail' order.id %}"
+            class="checkout-place-order"
+            style="margin-bottom:12px;"
+        >
+            TRACK OR MANAGE ORDER
+        </a>
+
+        <a
+            href="{% url 'collections' %}"
+            class="checkout-back-link"
+            style="display:block; text-align:center;"
+        >
+            CONTINUE SHOPPING
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

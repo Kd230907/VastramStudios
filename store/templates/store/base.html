@@ -1,0 +1,746 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    {% block meta_description %}
+    <meta name="description"
+          content="VastramStudios — Contemporary fashion crafted with elegance.">
+    {% endblock %}
+
+    <title>{% block title %}VastramStudios{% endblock %}</title>
+
+    <!-- MAIN STYLESHEET -->
+    <link rel="stylesheet" href="{% static 'store/css/style.css' %}?v=14">
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body class="{% if request.path == '/login/' or request.path == '/register/' %}login-page-body{% endif %}">
+
+    {% if request.path != '/login/' and request.path != '/register/' %}
+
+    <!-- NAVBAR -->
+    <header class="navbar">
+
+        <!-- LOGO -->
+        <a href="/" class="brand">
+            <img
+                src="{% static 'store\images\logocopy.png' %}"
+                alt="Vastram Studios"
+                class="brand-logo"
+            >
+        </a>
+
+        <!-- NAVIGATION -->
+        <nav class="main-nav">
+            <a href="/">Home</a>
+            <a href="/collections/">Collections</a>
+            <a href="/about/">About</a>
+            <a href="/contact/">Contact</a>
+        </nav>
+
+        <!-- NAV ACTIONS -->
+        <div class="nav-actions">
+
+            <!-- SEARCH -->
+            <button
+                type="button"
+                class="icon-button"
+                aria-label="Search"
+                title="Search"
+                onclick="toggleNavbarSearch()">
+                ⌕
+            </button>
+
+            <!-- WISHLIST -->
+            <a
+                href="{% url 'wishlist' %}"
+                class="cart-button"
+                aria-label="Wishlist"
+                title="Wishlist">
+                ♡
+                {% if wishlist_count %}
+                    <span class="cart-count" id="navWishlistCount">{{ wishlist_count }}</span>
+                {% else %}
+                    <span class="cart-count" id="navWishlistCount" style="display:none;">0</span>
+                {% endif %}
+            </a>
+
+            <!-- CUSTOMER ACCOUNT -->
+            {% if user.is_authenticated %}
+
+                <a
+                    href="{% url 'account' %}"
+                    class="icon-button account-icon"
+                    aria-label="My Account"
+                    title="My Account">
+
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="8" r="4"></circle>
+                        <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"></path>
+                    </svg>
+                </a>
+
+            {% else %}
+
+                <a
+                    href="{% url 'login' %}"
+                    class="icon-button account-icon"
+                    aria-label="Sign In"
+                    title="Sign In">
+
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="8" r="4"></circle>
+                        <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"></path>
+                    </svg>
+                </a>
+
+            {% endif %}
+
+            <!-- SHOPPING BAG -->
+            <a
+                href="{% url 'cart' %}"
+                class="cart-button"
+                aria-label="Shopping Bag"
+                title="Shopping Bag">
+                🛍
+                <span class="cart-count">{{ cart_count|default:0 }}</span>
+            </a>
+
+        </div>
+
+    </header>
+
+    <div id="navbarSearchBar" style="display:none; background:#F6ECE1; border-bottom:1px solid #DFCBB6; padding:14px 5%;">
+        <form method="get" action="{% url 'collections' %}" id="navbarSearchForm" style="max-width:780px; margin:0 auto; display:flex; gap:10px; align-items:center;">
+            <div style="flex:1; position:relative; display:flex; align-items:center;">
+                <input
+                    type="text"
+                    name="search"
+                    id="navbarSearchInput"
+                    placeholder="Search sarees, kurtas, jewellery, skincare... or tap mic to speak"
+                    style="width:100%; padding:11px 45px 11px 16px; border:1px solid #DFCBB6; background:#FFFDF9; color:#2E1A11; font-size:13px; font-family:inherit; outline:none;"
+                >
+                <button
+                    type="button"
+                    class="voice-search-mic-btn"
+                    onclick="startVoiceSearch('navbarSearchInput')"
+                    title="Speak to Search (Voice Search)"
+                    aria-label="Speak to Search"
+                    style="position:absolute; right:10px; background:transparent; border:none; cursor:pointer; padding:6px; color:#B06A47; display:flex; align-items:center; justify-content:center;"
+                >
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                        <line x1="12" y1="19" x2="12" y2="23"></line>
+                        <line x1="8" y1="23" x2="16" y2="23"></line>
+                    </svg>
+                </button>
+            </div>
+            <button
+                type="submit"
+                style="padding:11px 22px; border:1px solid #2E1A11; background:#2E1A11; color:#FFFDF9; font-size:10px; letter-spacing:1.8px; text-transform:uppercase; cursor:pointer; font-weight:600;"
+            >
+                Search
+            </button>
+            <button
+                type="button"
+                onclick="openAiStylistModal()"
+                style="padding:11px 18px; border:1px solid #B06A47; background:#B06A47; color:#FFFDF9; font-size:10px; letter-spacing:1.5px; text-transform:uppercase; cursor:pointer; display:flex; align-items:center; gap:6px; font-weight:600; white-space:nowrap;"
+                title="Ask Vastram AI Stylist"
+            >
+                <span>✨</span> AI Stylist
+            </button>
+        </form>
+    </div>
+
+    {% endif %}
+
+
+    <!-- MAIN CONTENT -->
+    <main>
+
+        {% if request.path != '/login/' and request.path != '/register/' %}
+            {% include "store/partials/festival_greeting.html" %}
+        {% endif %}
+
+        {% if messages and request.path != '/login/' and request.path != '/register/' %}
+            <div class="messages">
+                {% for message in messages %}
+                    <p class="message {{ message.tags }}">
+                        {{ message }}
+                    </p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}
+        {% endblock %}
+
+    </main>
+
+
+    {% if request.path != '/login/' and request.path != '/register/' %}
+
+    <!-- FOOTER -->
+    <footer class="footer">
+
+        <div class="footer-main">
+
+            <!-- BRAND -->
+            <div class="footer-brand">
+
+                <img
+                    src="{% static 'store\images\logocopy.png' %}"
+                    alt="Vastram Studios"
+                    class="footer-logo-image"
+                >
+
+                <p>
+                    Contemporary fashion for
+                    people who wear their identity.
+                </p>
+
+                <div class="social-links">
+                    <a href="#">Instagram</a>
+                    <a href="#">Pinterest</a>
+                    <a href="#">Facebook</a>
+                </div>
+
+            </div>
+
+            <!-- SHOP -->
+            <div class="footer-column">
+                <h4>SHOP</h4>
+                <a href="/collections/">New Arrivals</a>
+                <a href="/collections/?category=women">Women</a>
+                <a href="/collections/?category=men">Men</a>
+                <a href="/collections/?category=women-sarees">Sarees</a>
+                <a href="/collections/?category=women-choli">Choli</a>
+            </div>
+
+            <!-- COLLECTIONS -->
+            <div class="footer-column">
+                <h4>COLLECTIONS</h4>
+                <a href="/collections/?category=western-wear">Western Wear</a>
+                <a href="/collections/?category=ethnic-wear">Ethnic Wear</a>
+                <a href="/collections/?category=kids">Kids</a>
+                <a href="/collections/?category=accessories">Accessories</a>
+            </div>
+
+            <!-- ABOUT -->
+            <div class="footer-column">
+                <h4>ABOUT</h4>
+                <a href="/about/">Our Story</a>
+                <a href="/contact/">Contact</a>
+                <a href="{% url 'track_order_public' %}">Track Your Order</a>
+            </div>
+
+        </div>
+
+        <!-- FOOTER BOTTOM -->
+        <div class="footer-bottom">
+            <p>© 2026 VastramStudios. All Rights Reserved.</p>
+            <p>Crafted with elegance.</p>
+        </div>
+
+    </footer>
+
+    {% endif %}
+
+    <!-- =========================================================
+         FLOATING VOICE SEARCH & AI FASHION ASSISTANT TRIGGER
+    ========================================================= -->
+    <div id="floatingAiVoiceTrigger" style="position:fixed; bottom:28px; right:28px; z-index:9999; display:flex; gap:10px; align-items:center;">
+        <button
+            type="button"
+            onclick="startVoiceSearch()"
+            style="background:#2E1A11; color:#FFFDF9; border:1px solid #DFCBB6; padding:12px 18px; border-radius:30px; font-size:11px; letter-spacing:1.5px; text-transform:uppercase; cursor:pointer; display:flex; align-items:center; gap:8px; box-shadow:0 8px 24px rgba(0,0,0,0.18); font-weight:600; transition:all 0.25s ease;"
+            onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 12px 28px rgba(0,0,0,0.25)';"
+            onmouseout="this.style.transform='none'; this.style.boxShadow='0 8px 24px rgba(0,0,0,0.18)';"
+            title="Speak to Search"
+        >
+            <span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:50%; background:#B06A47; color:#fff;">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                    <line x1="12" y1="19" x2="12" y2="23"></line>
+                </svg>
+            </span>
+            <span>Speak To Search</span>
+        </button>
+
+        <button
+            type="button"
+            onclick="openAiStylistModal()"
+            style="background:#B06A47; color:#FFFDF9; border:1px solid #c58356; padding:12px 18px; border-radius:30px; font-size:11px; letter-spacing:1.5px; text-transform:uppercase; cursor:pointer; display:flex; align-items:center; gap:8px; box-shadow:0 8px 24px rgba(166,106,69,0.3); font-weight:600; transition:all 0.25s ease;"
+            onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 12px 28px rgba(166,106,69,0.4)';"
+            onmouseout="this.style.transform='none'; this.style.boxShadow='0 8px 24px rgba(166,106,69,0.3)';"
+            title="Ask Vastram AI Stylist"
+        >
+            <span>✨</span>
+            <span>AI Stylist</span>
+        </button>
+    </div>
+
+    <!-- =========================================================
+         VOICE SEARCH LISTENING MODAL OVERLAY
+    ========================================================= -->
+    <div id="voiceSearchModal" style="display:none; position:fixed; inset:0; background:rgba(20,18,16,0.78); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); z-index:100000; align-items:center; justify-content:center; padding:20px;">
+        <div style="background:#FFFDF9; max-width:540px; width:100%; border:1px solid #DFCBB6; padding:36px 30px; text-align:center; position:relative; box-shadow:0 24px 60px rgba(0,0,0,0.35);">
+            <button
+                type="button"
+                onclick="closeVoiceSearchModal()"
+                style="position:absolute; top:16px; right:16px; background:none; border:none; font-size:22px; line-height:1; cursor:pointer; color:#7A5E4E; padding:6px;"
+                aria-label="Close Voice Search"
+            >×</button>
+
+            <span style="font-size:10px; letter-spacing:2.2px; text-transform:uppercase; color:#B06A47; font-weight:600; display:block; margin-bottom:8px;">
+                VASTRAM AI VOICE SEARCH
+            </span>
+            <h3 id="voiceStatusTitle" style="font-family:'Cormorant Garamond', Georgia, serif; font-size:26px; font-weight:400; color:#2E1A11; margin:0 0 20px;">
+                Listening... Speak Now
+            </h3>
+
+            <!-- ANIMATED AUDIO WAVE -->
+            <div id="voiceWaveAnimation" style="display:flex; justify-content:center; align-items:center; gap:6px; height:60px; margin:20px 0;">
+                <span class="voice-bar" style="width:4px; height:18px; background:#B06A47; border-radius:2px; animation:vwave 1.1s ease-in-out infinite;"></span>
+                <span class="voice-bar" style="width:4px; height:32px; background:#B06A47; border-radius:2px; animation:vwave 1.1s ease-in-out infinite 0.15s;"></span>
+                <span class="voice-bar" style="width:4px; height:48px; background:#B06A47; border-radius:2px; animation:vwave 1.1s ease-in-out infinite 0.3s;"></span>
+                <span class="voice-bar" style="width:4px; height:58px; background:#2E1A11; border-radius:2px; animation:vwave 1.1s ease-in-out infinite 0.45s;"></span>
+                <span class="voice-bar" style="width:4px; height:42px; background:#B06A47; border-radius:2px; animation:vwave 1.1s ease-in-out infinite 0.6s;"></span>
+                <span class="voice-bar" style="width:4px; height:24px; background:#B06A47; border-radius:2px; animation:vwave 1.1s ease-in-out infinite 0.75s;"></span>
+            </div>
+
+            <!-- LIVE EDITABLE TRANSCRIPT BOX -->
+            <div style="margin-bottom:18px; text-align:left;">
+                <label style="font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:#7A5E4E; display:block; margin-bottom:6px;">Recognized Speech (You can edit before searching):</label>
+                <div style="position:relative; display:flex; align-items:center;">
+                    <input
+                        type="text"
+                        id="voiceTranscriptInput"
+                        placeholder="Listening for your voice... (e.g. 'Show me blue sarees', 'Find men shirts under 1500')"
+                        style="width:100%; padding:12px 14px; background:#fff; border:1px solid #DFCBB6; color:#2E1A11; font-size:14px; font-family:inherit; outline:none;"
+                    >
+                </div>
+            </div>
+
+            <!-- QUICK SUGGESTIONS -->
+            <div style="margin-bottom:24px; text-align:left;">
+                <span style="font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:#7A5E4E; display:block; margin-bottom:8px;">Try saying:</span>
+                <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                    <button type="button" onclick="setSpokenText('Show me blue sarees')" style="background:#fff; border:1px solid #DFCBB6; padding:5px 10px; font-size:11px; cursor:pointer; color:#2E1A11;">"Show me blue sarees"</button>
+                    <button type="button" onclick="setSpokenText('Gold kundan jewellery')" style="background:#fff; border:1px solid #DFCBB6; padding:5px 10px; font-size:11px; cursor:pointer; color:#2E1A11;">"Gold kundan jewellery"</button>
+                    <button type="button" onclick="setSpokenText('Show festive dresses')" style="background:#fff; border:1px solid #DFCBB6; padding:5px 10px; font-size:11px; cursor:pointer; color:#2E1A11;">"Show festive dresses"</button>
+                    <button type="button" onclick="setSpokenText('Find dresses under 2000')" style="background:#fff; border:1px solid #DFCBB6; padding:5px 10px; font-size:11px; cursor:pointer; color:#2E1A11;">"Find dresses under 2000"</button>
+                </div>
+            </div>
+
+            <!-- CONTROLS -->
+            <div style="display:flex; gap:10px; justify-content:center;">
+                <button
+                    type="button"
+                    id="voiceSubmitBtn"
+                    onclick="submitVoiceSearch()"
+                    style="padding:11px 24px; background:#2E1A11; color:#FFFDF9; border:1px solid #2E1A11; font-size:11px; letter-spacing:1.8px; text-transform:uppercase; cursor:pointer; font-weight:600;"
+                >
+                    Search Now
+                </button>
+                <button
+                    type="button"
+                    onclick="restartVoiceListening()"
+                    style="padding:11px 18px; background:#fff; color:#2E1A11; border:1px solid #DFCBB6; font-size:11px; letter-spacing:1.5px; text-transform:uppercase; cursor:pointer;"
+                >
+                    Restart Mic
+                </button>
+                <button
+                    type="button"
+                    onclick="closeVoiceSearchModal()"
+                    style="padding:11px 18px; background:none; color:#7A5E4E; border:1px solid transparent; font-size:11px; letter-spacing:1.5px; text-transform:uppercase; cursor:pointer;"
+                >
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         AI FASHION ASSISTANT CONCIERGE MODAL
+    ========================================================= -->
+    <div id="aiStylistModal" style="display:none; position:fixed; inset:0; background:rgba(20,18,16,0.78); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); z-index:100001; align-items:center; justify-content:center; padding:20px; overflow-y:auto;">
+        <div style="background:#FFFDF9; max-width:760px; width:100%; border:1px solid #DFCBB6; padding:36px 32px; position:relative; box-shadow:0 24px 60px rgba(0,0,0,0.35); max-height:90vh; overflow-y:auto;">
+            <button
+                type="button"
+                onclick="closeAiStylistModal()"
+                style="position:absolute; top:18px; right:18px; background:none; border:none; font-size:24px; line-height:1; cursor:pointer; color:#7A5E4E; padding:6px;"
+                aria-label="Close AI Fashion Assistant"
+            >×</button>
+
+            <div style="text-align:center; margin-bottom:24px;">
+                <span style="font-size:10px; letter-spacing:2.5px; text-transform:uppercase; color:#B06A47; font-weight:600; display:block; margin-bottom:6px;">
+                    VASTRAM CONCIERGE
+                </span>
+                <h2 style="font-family:'Cormorant Garamond', Georgia, serif; font-size:32px; font-weight:400; color:#2E1A11; margin:0 0 8px;">
+                    ✨ Vastram AI Fashion Assistant
+                </h2>
+                <p style="font-size:13px; color:#7A5E4E; max-width:560px; margin:0 auto; line-height:1.5;">
+                    Describe what you are looking for in natural language (occasion, category, colour, size, or budget). We recommend real pieces from our store.
+                </p>
+            </div>
+
+            <!-- PROMPT FORM WITH VOICE MIC & RECOMMEND BUTTON -->
+            <form id="aiStylistForm" onsubmit="handleAiStylistSubmit(event)" style="display:flex; gap:8px; margin-bottom:16px;">
+                <div style="position:relative; flex:1; display:flex; align-items:center;">
+                    <input
+                        type="text"
+                        id="aiStylistPromptInput"
+                        placeholder="e.g. 'Suggest a wedding outfit under ₹3,000' or 'Show elegant office wear'..."
+                        style="width:100%; padding:12px 42px 12px 16px; border:1px solid #DFCBB6; background:#fff; color:#2E1A11; font-size:13px; font-family:inherit; outline:none;"
+                    >
+                    <button
+                        type="button"
+                        onclick="speakDirectlyToAiStylist()"
+                        title="Speak your question to AI Assistant"
+                        style="position:absolute; right:8px; background:none; border:none; cursor:pointer; padding:6px; color:#B06A47; display:flex; align-items:center;"
+                    >
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                            <line x1="12" y1="19" x2="12" y2="23"></line>
+                        </svg>
+                    </button>
+                </div>
+                <button
+                    type="submit"
+                    id="aiStylistSubmitBtn"
+                    style="padding:0 22px; background:#B06A47; color:#FFFDF9; border:1px solid #B06A47; font-size:10px; letter-spacing:1.8px; text-transform:uppercase; cursor:pointer; font-weight:600; white-space:nowrap;"
+                >
+                    Recommend
+                </button>
+            </form>
+
+            <!-- QUICK PROMPTS -->
+            <div style="margin-bottom:24px;">
+                <span style="font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:#7A5E4E; display:block; margin-bottom:8px;">Example Requests:</span>
+                <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                    <button type="button" onclick="askAiStylist('Suggest a wedding outfit under ₹3,000')" style="background:#F6ECE1; border:1px solid #E6D5C3; padding:6px 12px; font-size:11px; cursor:pointer; color:#2E1A11;">💍 Wedding outfit under ₹3,000</button>
+                    <button type="button" onclick="askAiStylist('Show elegant office wear')" style="background:#F6ECE1; border:1px solid #E6D5C3; padding:6px 12px; font-size:11px; cursor:pointer; color:#2E1A11;">👗 Elegant office wear</button>
+                    <button type="button" onclick="askAiStylist('Recommend a festive outfit for women')" style="background:#F6ECE1; border:1px solid #E6D5C3; padding:6px 12px; font-size:11px; cursor:pointer; color:#2E1A11;">✨ Festive outfit for women</button>
+                    <button type="button" onclick="askAiStylist('Find black dresses under ₹2,000')" style="background:#F6ECE1; border:1px solid #E6D5C3; padding:6px 12px; font-size:11px; cursor:pointer; color:#2E1A11;">🖤 Black dresses under ₹2,000</button>
+                    <button type="button" onclick="askAiStylist('Suggest jewellery pairing for red saree')" style="background:#F6ECE1; border:1px solid #E6D5C3; padding:6px 12px; font-size:11px; cursor:pointer; color:#2E1A11;">✨ Jewellery for red saree</button>
+                </div>
+            </div>
+
+            <!-- AI STYLIST RESPONSE CONTAINER -->
+            <div id="aiStylistOutput" style="display:none; border-top:1px solid #E6D5C3; padding-top:20px;">
+                <div id="aiStylistLoading" style="display:none; text-align:center; padding:24px; color:#7A5E4E; font-style:italic;">
+                    ✨ Vastram AI Stylist is coordinating your bespoke recommendations...
+                </div>
+                <div id="aiStylistResult">
+                    <div style="background:#fdf8f0; border-left:3px solid #B06A47; padding:16px 20px; margin-bottom:20px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                            <span id="aiStylistOccasionBadge" style="font-size:11px; letter-spacing:1.5px; text-transform:uppercase; color:#B06A47; font-weight:600;">
+                                Curated Occasion
+                            </span>
+                            <div id="aiStylistTags" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+                        </div>
+                        <p id="aiStylistAdviceText" style="font-size:14px; line-height:1.6; color:#2E1A11; margin:0; font-family:'Cormorant Garamond', Georgia, serif; font-size:17px;">
+                        </p>
+                    </div>
+
+                    <h4 id="aiStylistProductsHeading" style="font-size:11px; letter-spacing:2px; text-transform:uppercase; color:#2E1A11; margin:0 0 14px;">
+                        Available Products From Our Catalog:
+                    </h4>
+                    <div id="aiStylistProductsGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:14px;">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- VOICE WAVE ANIMATION STYLES -->
+    <style>
+    @keyframes vwave {
+        0%, 100% { transform: scaleY(0.3); opacity: 0.6; }
+        50% { transform: scaleY(1); opacity: 1; }
+    }
+    .voice-search-mic-btn:hover { transform: scale(1.1); color: #2E1A11 !important; }
+    </style>
+
+    <script>
+    /* =========================================================
+       GLOBAL VOICE SEARCH & AI FASHION ASSISTANT ENGINE
+    ========================================================= */
+    var recognition = null;
+    var activeVoiceTargetId = "navbarSearchInput";
+    var latestSpeechTranscript = "";
+    var isListening = false;
+
+    function getSpeechRecognitionInstance() {
+        var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) return null;
+        var rec = new SpeechRec();
+        rec.continuous = false;
+        rec.interimResults = true;
+        rec.lang = "en-IN";
+        return rec;
+    }
+
+    function startVoiceSearch(targetInputId) {
+        if (targetInputId) activeVoiceTargetId = targetInputId;
+
+        var rec = getSpeechRecognitionInstance();
+        if (!rec) {
+            alert("Voice search is supported on Chrome, Microsoft Edge, and Safari. You can type directly in the search bar or use our AI Stylist!");
+            return;
+        }
+
+        recognition = rec;
+        latestSpeechTranscript = "";
+        var modal = document.getElementById("voiceSearchModal");
+        var statusTitle = document.getElementById("voiceStatusTitle");
+        var transcriptInput = document.getElementById("voiceTranscriptInput");
+
+        if (modal) {
+            modal.style.display = "flex";
+            document.body.style.overflow = "hidden";
+        }
+        if (statusTitle) statusTitle.innerText = "Listening... Speak Now";
+        if (transcriptInput) {
+            transcriptInput.value = "";
+            transcriptInput.placeholder = "Listening for your voice... (e.g. 'Show me blue sarees', 'Find men shirts under 1500')";
+        }
+
+        recognition.onstart = function() {
+            isListening = true;
+            var wave = document.getElementById("voiceWaveAnimation");
+            if (wave) wave.style.opacity = "1";
+        };
+
+        recognition.onresult = function(event) {
+            var interim = "";
+            var final = "";
+            for (var i = event.resultIndex; i < event.results.length; ++i) {
+                if (event.results[i].isFinal) {
+                    final += event.results[i][0].transcript;
+                } else {
+                    interim += event.results[i][0].transcript;
+                }
+            }
+            var text = (final || interim).trim();
+            if (text) {
+                latestSpeechTranscript = text;
+                if (transcriptInput) transcriptInput.value = text;
+                var targetInput = document.getElementById(activeVoiceTargetId);
+                if (targetInput) targetInput.value = text;
+            }
+        };
+
+        recognition.onerror = function(event) {
+            console.warn("Speech recognition notice:", event.error);
+            if (statusTitle) {
+                if (event.error === "not-allowed") {
+                    statusTitle.innerText = "Microphone Permission Required";
+                    if (transcriptInput) transcriptInput.placeholder = "Please allow microphone access in your browser settings to speak.";
+                } else if (event.error === "no-speech") {
+                    statusTitle.innerText = "No Speech Detected";
+                    if (transcriptInput) transcriptInput.placeholder = "We couldn't hear you. Click 'Restart Mic' or click any suggestion below.";
+                }
+            }
+            isListening = false;
+        };
+
+        recognition.onend = function() {
+            isListening = false;
+            if (statusTitle) statusTitle.innerText = latestSpeechTranscript ? "Speech Recognized (Edit or Click Search)" : "Microphone Idle";
+        };
+
+        try {
+            recognition.start();
+        } catch (err) {
+            console.error("Speech recognition start error:", err);
+        }
+    }
+
+    function restartVoiceListening() {
+        if (recognition) {
+            try { recognition.stop(); } catch(e){}
+        }
+        startVoiceSearch(activeVoiceTargetId);
+    }
+
+    function closeVoiceSearchModal() {
+        if (recognition) {
+            try { recognition.stop(); } catch(e){}
+        }
+        var modal = document.getElementById("voiceSearchModal");
+        if (modal) modal.style.display = "none";
+        document.body.style.overflow = "";
+    }
+
+    function setSpokenText(sampleText) {
+        latestSpeechTranscript = sampleText;
+        var transcriptInput = document.getElementById("voiceTranscriptInput");
+        if (transcriptInput) transcriptInput.value = sampleText;
+        var targetInput = document.getElementById(activeVoiceTargetId);
+        if (targetInput) targetInput.value = sampleText;
+    }
+
+    function submitVoiceSearch() {
+        var transcriptInput = document.getElementById("voiceTranscriptInput");
+        var query = transcriptInput ? transcriptInput.value.trim() : latestSpeechTranscript.trim();
+        if (!query) {
+            var targetInput = document.getElementById(activeVoiceTargetId);
+            if (targetInput && targetInput.value) query = targetInput.value.trim();
+        }
+        if (!query) {
+            alert("Please speak or enter a search query before searching.");
+            return;
+        }
+        closeVoiceSearchModal();
+        window.location.href = "/collections/?search=" + encodeURIComponent(query);
+    }
+
+    /* =========================================================
+       AI FASHION ASSISTANT MODAL & CONCIERGE INTERACTION
+    ========================================================= */
+    function openAiStylistModal() {
+        var modal = document.getElementById("aiStylistModal");
+        if (modal) {
+            modal.style.display = "flex";
+            document.body.style.overflow = "hidden";
+        }
+        var input = document.getElementById("aiStylistPromptInput");
+        if (input) input.focus();
+        var output = document.getElementById("aiStylistOutput");
+        if (output && output.style.display === "none") {
+            askAiStylist("Suggest a wedding outfit under ₹3,000");
+        }
+    }
+
+    function closeAiStylistModal() {
+        var modal = document.getElementById("aiStylistModal");
+        if (modal) modal.style.display = "none";
+        document.body.style.overflow = "";
+    }
+
+    function speakDirectlyToAiStylist() {
+        var rec = getSpeechRecognitionInstance();
+        if (!rec) {
+            alert("Voice speech recognition is supported on Chrome, Edge, and Safari.");
+            return;
+        }
+        var input = document.getElementById("aiStylistPromptInput");
+        if (input) input.placeholder = "Listening to your request... Speak now!";
+        rec.onresult = function(event) {
+            var text = event.results[0][0].transcript;
+            if (input) input.value = text;
+            askAiStylist(text);
+        };
+        rec.onerror = function() {
+            if (input) input.placeholder = "e.g. 'Suggest a wedding outfit under ₹3,000'...";
+        };
+        try { rec.start(); } catch(e){}
+    }
+
+    function handleAiStylistSubmit(event) {
+        event.preventDefault();
+        var input = document.getElementById("aiStylistPromptInput");
+        if (input && input.value.trim()) {
+            askAiStylist(input.value.trim());
+        }
+    }
+
+    function askAiStylist(promptQuery) {
+        var input = document.getElementById("aiStylistPromptInput");
+        if (input) input.value = promptQuery;
+
+        var output = document.getElementById("aiStylistOutput");
+        var loading = document.getElementById("aiStylistLoading");
+        var result = document.getElementById("aiStylistResult");
+
+        if (output) output.style.display = "block";
+        if (loading) loading.style.display = "block";
+        if (result) result.style.display = "none";
+
+        fetch("/api/ai/stylist/?q=" + encodeURIComponent(promptQuery))
+            .then(function(res) { return res.json(); })
+            .then(function(data) {
+                if (loading) loading.style.display = "none";
+                if (result) result.style.display = "block";
+
+                var occasionBadge = document.getElementById("aiStylistOccasionBadge");
+                var adviceText = document.getElementById("aiStylistAdviceText");
+                var tagsDiv = document.getElementById("aiStylistTags");
+                var grid = document.getElementById("aiStylistProductsGrid");
+                var heading = document.getElementById("aiStylistProductsHeading");
+
+                if (occasionBadge) occasionBadge.innerText = data.occasion || "Curated Occasion";
+                if (adviceText) adviceText.innerText = data.advice || "";
+
+                if (tagsDiv && data.tags) {
+                    tagsDiv.innerHTML = data.tags.map(function(t) {
+                        return '<span style="font-size:10px; background:#fff; border:1px solid #DFCBB6; padding:3px 8px; color:#7A5E4E;">#' + t + '</span>';
+                    }).join("");
+                }
+
+                if (grid && data.products) {
+                    if (data.products.length === 0) {
+                        if (heading) heading.innerText = "No exact matches found. Showing recommended signature pieces:";
+                    } else {
+                        if (heading) heading.innerText = "Available Products From Our Catalog (" + data.products.length + " found):";
+                    }
+
+                    grid.innerHTML = data.products.map(function(p) {
+                        var priceHtml = p.discount_price
+                            ? '<span style="color:#B06A47; font-weight:600;">₹' + Math.round(p.discount_price) + '</span> <span style="text-decoration:line-through; color:#a39589; font-size:11px;">₹' + Math.round(p.price) + '</span>'
+                            : '<span style="color:#2E1A11; font-weight:600;">₹' + Math.round(p.price) + '</span>';
+                        return '<div style="background:#fff; border:1px solid #E6D5C3; overflow:hidden; display:flex; flex-direction:column;">' +
+                            '<a href="' + p.url + '" style="display:block; aspect-ratio:3/4; overflow:hidden; background:#F6ECE1;">' +
+                                '<img src="' + p.image + '" alt="' + p.name + '" style="width:100%; height:100%; object-fit:cover;" onerror="this.src=\'/static/store/images/banner.png\';">' +
+                            '</a>' +
+                            '<div style="padding:10px; flex:1; display:flex; flex-direction:column; justify-content:space-between;">' +
+                                '<div>' +
+                                    '<span style="font-size:9px; letter-spacing:1px; text-transform:uppercase; color:#B06A47; display:block; margin-bottom:2px;">' + (p.category || 'Piece') + '</span>' +
+                                    '<a href="' + p.url + '" style="font-size:12px; color:#2E1A11; text-decoration:none; font-weight:500; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; line-height:1.3; margin-bottom:6px;">' + p.name + '</a>' +
+                                '</div>' +
+                                '<div>' +
+                                    '<div style="font-size:12px; margin-bottom:8px;">' + priceHtml + '</div>' +
+                                    '<a href="' + p.url + '" style="display:block; text-align:center; padding:6px; background:#2E1A11; color:#fff; font-size:9px; letter-spacing:1.5px; text-transform:uppercase; text-decoration:none; font-weight:600;">View Piece</a>' +
+                                '</div>' +
+                            '</div>' +
+                        '</div>';
+                    }).join("");
+                }
+            })
+            .catch(function(err) {
+                console.error("AI Stylist API error:", err);
+                if (loading) loading.style.display = "none";
+                if (result) {
+                    result.style.display = "block";
+                    var adviceText = document.getElementById("aiStylistAdviceText");
+                    if (adviceText) adviceText.innerText = "Our AI Stylist is currently fine-tuning recommendations. Please explore our curated collections directly!";
+                }
+            });
+    }
+
+    function toggleNavbarSearch() {
+        var bar = document.getElementById("navbarSearchBar");
+        var input = document.getElementById("navbarSearchInput");
+        if (!bar) return;
+        var isHidden = bar.style.display === "none" || !bar.style.display;
+        bar.style.display = isHidden ? "block" : "none";
+        if (isHidden && input) input.focus();
+    }
+    </script>
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>

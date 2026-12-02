@@ -1,0 +1,575 @@
+{% extends "store/base.html" %}
+{% load static %}
+
+{% block title %}Order #{{ order.id }} | Vastram Studios{% endblock %}
+
+{% block extra_head %}
+<style>
+.order-manage-page {
+    background: #F6ECE1;
+    color: #2E1A11;
+    padding: 55px 5% 90px;
+    min-height: 75vh;
+}
+.order-manage-container {
+    max-width: 1050px;
+    margin: 0 auto;
+}
+.order-manage-back {
+    display: inline-block;
+    color: #B06A47;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+}
+.order-manage-card {
+    background: #FFFDF9;
+    border: 1px solid #e4d8c8;
+    padding: 28px;
+    margin-bottom: 24px;
+}
+.order-manage-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    border-bottom: 1px solid #EDE0D1;
+    padding-bottom: 18px;
+    margin-bottom: 20px;
+}
+.order-manage-header h1 {
+    font-family: Georgia, serif;
+    font-weight: 400;
+    font-size: 28px;
+    margin: 4px 0 0;
+}
+.order-status-pill {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    background: rgba(166, 106, 69, 0.14);
+    color: #8D4B2A;
+    border: 1px solid rgba(166, 106, 69, 0.35);
+}
+.order-status-pill.status-delivered {
+    background: rgba(46, 125, 50, 0.12);
+    color: #2e7d32;
+    border-color: rgba(46, 125, 50, 0.3);
+}
+.order-status-pill.status-cancelled,
+.order-status-pill.status-rejected {
+    background: rgba(183, 28, 28, 0.1);
+    color: #b71c1c;
+    border-color: rgba(183, 28, 28, 0.25);
+}
+.order-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+}
+.order-meta-box span {
+    display: block;
+    font-size: 9px;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    color: #7A5E4E;
+    margin-bottom: 4px;
+}
+.order-meta-box strong {
+    font-size: 13px;
+    color: #2E1A11;
+}
+.order-line-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px dashed #e9dfd1;
+}
+.order-line-item:last-child {
+    border-bottom: none;
+}
+.order-line-item h3 {
+    font-family: Georgia, serif;
+    font-weight: 400;
+    font-size: 16px;
+    margin: 0 0 4px;
+}
+.order-line-meta {
+    font-size: 11px;
+    color: #7A5E4E;
+}
+.order-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin-top: 14px;
+}
+.order-form-field label {
+    display: block;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #7A5E4E;
+    margin-bottom: 6px;
+}
+.order-form-field input,
+.order-form-field select,
+.order-form-field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #DFCBB6;
+    background: #FBF5EE;
+    color: #2E1A11;
+    font-family: inherit;
+    font-size: 13px;
+}
+.order-action-btn {
+    display: inline-block;
+    padding: 12px 24px;
+    border: 1px solid #2E1A11;
+    background: #2E1A11;
+    color: #FFFDF9;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    cursor: pointer;
+    margin-top: 14px;
+}
+.order-action-btn:hover {
+    background: #B06A47;
+    border-color: #B06A47;
+}
+.order-action-btn.danger {
+    background: #8b2e2e;
+    border-color: #8b2e2e;
+}
+/* TIMELINE STEPPER */
+.vastram-timeline {
+    margin: 28px 0 24px;
+    padding: 16px 0;
+    border-top: 1px solid #EDE0D1;
+    border-bottom: 1px solid #EDE0D1;
+}
+.vastram-steps-wrapper {
+    display: flex;
+    justify-content: space-between;
+    position: relative;
+}
+.vastram-steps-bar {
+    position: absolute;
+    top: 20px;
+    left: 40px;
+    right: 40px;
+    height: 3px;
+    background: #e6dcce;
+    z-index: 1;
+}
+.vastram-steps-progress {
+    height: 100%;
+    background: #B06A47;
+    transition: width 0.4s ease;
+}
+.vastram-step-node {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.vastram-step-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #FFFDF9;
+    border: 2px solid #DFCBB6;
+    color: #7A5E4E;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    transition: all 0.3s;
+}
+.vastram-step-node.completed .vastram-step-circle {
+    background: #B06A47;
+    border-color: #B06A47;
+    color: #ffffff;
+}
+.vastram-step-node.active .vastram-step-circle {
+    background: #2E1A11;
+    border-color: #B06A47;
+    color: #ffffff;
+    box-shadow: 0 0 0 5px rgba(166, 106, 69, 0.2);
+}
+.vastram-step-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: #7A5E4E;
+    margin-bottom: 4px;
+}
+.vastram-step-node.completed .vastram-step-label,
+.vastram-step-node.active .vastram-step-label {
+    color: #2E1A11;
+}
+.vastram-step-desc {
+    font-size: 11px;
+    color: #998c81;
+}
+@media (max-width: 600px) {
+    .vastram-steps-wrapper {
+        flex-direction: column;
+        gap: 18px;
+    }
+    .vastram-steps-bar {
+        display: none;
+    }
+    .vastram-step-node {
+        flex-direction: row;
+        gap: 12px;
+        text-align: left;
+    }
+    .vastram-step-circle {
+        margin-bottom: 0;
+        flex-shrink: 0;
+    }
+}
+.vastram-courier-box {
+    background: #f7f1e7;
+    border: 1px solid #e2d5c3;
+    padding: 18px 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+}
+.vastram-courier-item span {
+    display: block;
+    font-size: 9px;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    color: #7A5E4E;
+    margin-bottom: 4px;
+    font-weight: 600;
+}
+.vastram-courier-item strong {
+    font-size: 13px;
+    color: #2E1A11;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="order-manage-page">
+    <div class="order-manage-container">
+
+        {% if request.user.is_authenticated %}
+            <a href="{% url 'account' %}" class="order-manage-back">← Back to My Account</a>
+        {% else %}
+            <a href="{% url 'collections' %}" class="order-manage-back">← Continue Shopping</a>
+        {% endif %}
+
+        <!-- ORDER SUMMARY CARD -->
+        <div class="order-manage-card">
+            <div class="order-manage-header">
+                <div>
+                    <span class="order-label">ORDER REFERENCE #{{ order.id }}</span>
+                    <h1>Placed on {{ order.created_at|date:"d M Y, h:i A" }}</h1>
+                </div>
+                <span class="order-status-pill status-{{ order.status }}">
+                    {{ order.get_status_display }}
+                </span>
+            </div>
+
+            <div class="order-meta-grid">
+                <div class="order-meta-box">
+                    <span>Customer</span>
+                    <strong>{{ order.full_name }} ({{ order.phone }})</strong>
+                </div>
+                <div class="order-meta-box">
+                    <span>Delivery Address</span>
+                    <strong>{{ order.address }}, {{ order.city }}, {{ order.state }} - {{ order.postal_code }}</strong>
+                </div>
+                <div class="order-meta-box">
+                    <span>Payment</span>
+                    <strong>{{ order.get_payment_method_display }} · {{ order.get_payment_status_display }}</strong>
+                </div>
+                <div class="order-meta-box">
+                    <span>Order Total</span>
+                    <strong>₹{{ order.total_amount|floatformat:2 }}</strong>
+                </div>
+            </div>
+
+            <!-- VISUAL DELIVERY PROGRESSION STEPPER -->
+            <div class="vastram-timeline">
+                {% if order.status == "cancelled" %}
+                    <div style="background:#fdf2f2; border:1px solid #f3c2c2; color:#922b2b; padding:16px; text-align:center;">
+                        <strong>This order was cancelled on {{ order.cancelled_at|date:"d M Y"|default:order.updated_at|date:"d M Y" }}.</strong>
+                        {% if order.cancel_reason %}
+                            <p style="margin:4px 0 0; font-size:12px;">Reason: {{ order.cancel_reason }}</p>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <div class="vastram-steps-wrapper">
+                        <div class="vastram-steps-bar">
+                            <div class="vastram-steps-progress" style="width:
+                                {% if order.tracking_step == 1 %}0%
+                                {% elif order.tracking_step == 2 %}33%
+                                {% elif order.tracking_step == 3 %}66%
+                                {% elif order.tracking_step >= 4 %}100%
+                                {% else %}0%{% endif %};">
+                            </div>
+                        </div>
+
+                        <!-- STEP 1 -->
+                        <div class="vastram-step-node {% if order.tracking_step > 1 %}completed{% elif order.tracking_step == 1 %}active{% endif %}">
+                            <div class="vastram-step-circle">
+                                {% if order.tracking_step > 1 %}✓{% else %}1{% endif %}
+                            </div>
+                            <span class="vastram-step-label">Order Placed</span>
+                            <span class="vastram-step-desc">{{ order.created_at|date:"d M" }}</span>
+                        </div>
+
+                        <!-- STEP 2 -->
+                        <div class="vastram-step-node {% if order.tracking_step > 2 %}completed{% elif order.tracking_step == 2 %}active{% endif %}">
+                            <div class="vastram-step-circle">
+                                {% if order.tracking_step > 2 %}✓{% else %}2{% endif %}
+                            </div>
+                            <span class="vastram-step-label">Confirmed &amp; Tailored</span>
+                            <span class="vastram-step-desc">Quality Passed</span>
+                        </div>
+
+                        <!-- STEP 3 -->
+                        <div class="vastram-step-node {% if order.tracking_step > 3 %}completed{% elif order.tracking_step == 3 %}active{% endif %}">
+                            <div class="vastram-step-circle">
+                                {% if order.tracking_step > 3 %}✓{% else %}3{% endif %}
+                            </div>
+                            <span class="vastram-step-label">Dispatched</span>
+                            <span class="vastram-step-desc">
+                                {% if order.carrier %}{{ order.carrier }}{% else %}Express Logistics{% endif %}
+                            </span>
+                        </div>
+
+                        <!-- STEP 4 -->
+                        <div class="vastram-step-node {% if order.tracking_step >= 4 %}completed active{% endif %}">
+                            <div class="vastram-step-circle">
+                                {% if order.tracking_step >= 4 %}✓{% else %}4{% endif %}
+                            </div>
+                            <span class="vastram-step-label">Delivered</span>
+                            <span class="vastram-step-desc">
+                                {% if order.delivered_at %}{{ order.delivered_at|date:"d M" }}{% else %}At Doorstep{% endif %}
+                            </span>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- COURIER & LOGISTICS DETAILS -->
+            <div class="vastram-courier-box">
+                <div class="vastram-courier-item">
+                    <span>Courier Partner</span>
+                    <strong>{{ order.carrier|default:"Vastram Atelier Express Logistics" }}</strong>
+                </div>
+
+                <div class="vastram-courier-item">
+                    <span>Tracking / AWB Number</span>
+                    <strong>{{ order.tracking_number|default:"Generated Upon Dispatch" }}</strong>
+                </div>
+
+                <div class="vastram-courier-item">
+                    <span>Estimated Delivery</span>
+                    <strong>
+                        {% if order.estimated_delivery %}
+                            {{ order.estimated_delivery|date:"l, d M Y" }}
+                        {% else %}
+                            3–5 Business Days
+                        {% endif %}
+                    </strong>
+                </div>
+            </div>
+
+            {% if order.cancel_reason %}
+                <p style="font-size:12px; color:#8b2e2e; margin-top:8px;">
+                    Cancellation Reason: {{ order.cancel_reason }}
+                </p>
+            {% endif %}
+
+            <h2 style="font-family:Georgia,serif; font-weight:400; font-size:20px; margin:20px 0 10px;">
+                Purchased Items
+            </h2>
+
+            {% for row in order_items %}
+                <div class="order-line-item">
+                    <div>
+                        <h3>{{ row.item.product_name }}</h3>
+                        <p class="order-line-meta">
+                            Qty: {{ row.item.quantity }}
+                            {% if row.item.size %} · Size: {{ row.item.size }}{% endif %}
+                            {% if row.item.color %} · Color: {{ row.item.color }}{% endif %}
+                        </p>
+                    </div>
+                    <div style="text-align:right;">
+                        <strong>₹{{ row.item.line_total|floatformat:2 }}</strong>
+                        <p class="order-line-meta">₹{{ row.item.price|floatformat:2 }} each</p>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- CANCEL ORDER SECTION -->
+        {% if order.can_cancel %}
+            <div class="order-manage-card">
+                <span class="order-label">ORDER CANCELLATION</span>
+                <h2 style="font-family:Georgia,serif; font-weight:400; font-size:22px; margin:6px 0 10px;">
+                    Need to Cancel This Order?
+                </h2>
+                <p style="font-size:13px; color:#7A5E4E;">
+                    Orders can be cancelled before dispatch. Stock is restored immediately upon cancellation.
+                </p>
+                <form method="post" action="{% url 'cancel_order' order.id %}">
+                    {% csrf_token %}
+                    <div class="order-form-field" style="margin-top:12px;">
+                        <label for="cancel_reason">Reason (Optional)</label>
+                        <input type="text" id="cancel_reason" name="cancel_reason" placeholder="Ordered by mistake, changed size, etc.">
+                    </div>
+                    <button type="submit" class="order-action-btn danger">
+                        Cancel Order
+                    </button>
+                </form>
+            </div>
+        {% endif %}
+
+        <!-- RETURN / EXCHANGE REQUEST SECTION -->
+        {% if order.can_return %}
+            <div class="order-manage-card">
+                <span class="order-label">RETURNS &amp; EXCHANGES</span>
+                <h2 style="font-family:Georgia,serif; font-weight:400; font-size:22px; margin:6px 0 10px;">
+                    Request a Return or Exchange
+                </h2>
+                <form method="post" action="{% url 'request_return' order.id %}">
+                    {% csrf_token %}
+                    <div class="order-form-grid">
+                        <div class="order-form-field">
+                            <label for="order_item_id">Select Item *</label>
+                            <select id="order_item_id" name="order_item_id" required>
+                                {% for row in order_items %}
+                                    {% if row.returnable_qty > 0 %}
+                                        <option value="{{ row.item.id }}">
+                                            {{ row.item.product_name }} (Eligible qty: {{ row.returnable_qty }})
+                                        </option>
+                                    {% endif %}
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="order-form-field">
+                            <label for="request_type">Request Type *</label>
+                            <select id="request_type" name="request_type" onchange="toggleExchangeFields(this.value)">
+                                {% for val, label in type_choices %}
+                                    <option value="{{ val }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="order-form-field">
+                            <label for="reason">Reason *</label>
+                            <select id="reason" name="reason">
+                                {% for val, label in reason_choices %}
+                                    <option value="{{ val }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="order-form-field">
+                            <label for="quantity">Quantity *</label>
+                            <input type="number" id="quantity" name="quantity" value="1" min="1" required>
+                        </div>
+                    </div>
+
+                    <div id="exchangeFields" class="order-form-grid" style="display:none;">
+                        <div class="order-form-field">
+                            <label for="exchange_size">Preferred Size</label>
+                            <input type="text" id="exchange_size" name="exchange_size" placeholder="e.g. M, L, XL">
+                        </div>
+                        <div class="order-form-field">
+                            <label for="exchange_color">Preferred Color</label>
+                            <input type="text" id="exchange_color" name="exchange_color" placeholder="e.g. Ivory, Crimson">
+                        </div>
+                    </div>
+
+                    <div class="order-form-field" style="margin-top:14px;">
+                        <label for="details">Additional Notes</label>
+                        <textarea id="details" name="details" rows="3" placeholder="Tell us about the fit, defect, or pickup preference..."></textarea>
+                    </div>
+
+                    <button type="submit" class="order-action-btn">
+                        Submit Return / Exchange Request
+                    </button>
+                </form>
+            </div>
+        {% endif %}
+
+        <!-- EXISTING RETURN REQUESTS -->
+        {% if return_requests %}
+            <div class="order-manage-card">
+                <span class="order-label">RETURN &amp; EXCHANGE HISTORY</span>
+                <h2 style="font-family:Georgia,serif; font-weight:400; font-size:22px; margin:6px 0 14px;">
+                    Your Requests for This Order
+                </h2>
+                {% for rr in return_requests %}
+                    <div class="order-line-item">
+                        <div>
+                            <h3>
+                                Request #{{ rr.id }} · {{ rr.get_request_type_display }}
+                                {% if rr.order_item %}— {{ rr.order_item.product_name }} (×{{ rr.quantity }}){% endif %}
+                            </h3>
+                            <p class="order-line-meta">
+                                Reason: {{ rr.get_reason_display }}
+                                {% if rr.exchange_size or rr.exchange_color %}
+                                    · Exchange for {{ rr.exchange_size }} {{ rr.exchange_color }}
+                                {% endif %}
+                                {% if rr.refund_amount > 0 %}
+                                    · Refund Estimate: ₹{{ rr.refund_amount|floatformat:2 }}
+                                {% endif %}
+                            </p>
+                            {% if rr.admin_note %}
+                                <p class="order-line-meta" style="color:#8D4B2A; margin-top:4px;">
+                                    Team Update: {{ rr.admin_note }}
+                                </p>
+                            {% endif %}
+                        </div>
+                        <span class="order-status-pill status-{{ rr.status }}">
+                            {{ rr.get_status_display }}
+                        </span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+    </div>
+</section>
+
+<script>
+function toggleExchangeFields(val) {
+    var el = document.getElementById("exchangeFields");
+    if (el) {
+        el.style.display = val === "exchange" ? "grid" : "none";
+    }
+}
+</script>
+{% endblock %}

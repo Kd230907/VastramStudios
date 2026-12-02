@@ -1,0 +1,121 @@
+
+{% extends "store/base.html" %}
+{% load static %}
+
+{% block title %}Sign In | VASTRAM Studios{% endblock %}
+
+{% block content %}
+
+<section class="vast-login-page">
+
+    <!-- LEFT: LUXURY FASHION IMAGE -->
+    <div class="login-editorial">
+
+        <div class="editorial-top">
+            <span>VASTRAM</span>
+            <span>STUDIOS · EST. IN STYLE</span>
+        </div>
+
+        <div class="editorial-content">
+            <span class="editorial-eyebrow">THE ART OF DRESSING WELL</span>
+
+            <h1>
+                Elegance is<br>
+                always in<br>
+                <em>season.</em>
+            </h1>
+
+            <p>
+                Discover thoughtfully chosen pieces
+                that make every moment yours.
+            </p>
+
+            <a href="{% url 'collections' %}" class="editorial-link">
+                DISCOVER THE COLLECTION <span>→</span>
+            </a>
+        </div>
+
+        <div class="editorial-bottom">
+            <span>CRAFTED FOR YOUR EVERYDAY.</span>
+            <span>01 — VASTRAM</span>
+        </div>
+
+    </div>
+
+
+    <!-- RIGHT: LOGIN PANEL -->
+    <div class="login-form-panel">
+
+        <div class="login-brand">
+            <span class="brand-circle">V</span>
+            <div>
+                <strong>VASTRAM</strong>
+                <small>STUDIOS</small>
+            </div>
+        </div>
+
+        <div class="login-heading">
+            <span class="login-eyebrow">YOUR PERSONAL STYLE SPACE</span>
+            <h2>Welcome back.</h2>
+            <p>Sign in to continue your journey with VASTRAM.</p>
+        </div>
+
+        {% if messages %}
+        <div class="login-messages">
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="POST" action="{% url 'login' %}" class="login-form">
+            {% csrf_token %}
+
+            <input type="hidden" name="next" value="{{ next }}">
+
+            <div class="login-field">
+                <label for="login-email">EMAIL ADDRESS</label>
+                <input
+                    type="email"
+                    id="login-email"
+                    name="email"
+                    placeholder="Enter your email address"
+                    value="{{ request.POST.email|default:'' }}"
+                    autocomplete="email"
+                    required
+                >
+            </div>
+
+            <div class="login-field">
+                <label for="login-password">PASSWORD</label>
+                <input
+                    type="password"
+                    id="login-password"
+                    name="password"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="login-submit">
+                <span>SIGN IN TO YOUR ACCOUNT</span>
+                <span>→</span>
+            </button>
+        </form>
+
+        <div class="login-register">
+            New to VASTRAM?
+            <a href="{% url 'register' %}">Create an account</a>
+        </div>
+
+        <div class="login-footer">
+            <span>TIMELESS STYLE.<br>PERSONAL TO YOU.</span>
+            <a href="{% url 'home' %}">BACK TO HOME ↗</a>
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

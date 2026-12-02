@@ -1,0 +1,481 @@
+{% load static %}
+{% if festival_greeting %}
+<aside
+    id="vastramFestivalGreeting"
+    class="vastram-festival-greeting vastram-festival-mode-{{ festival_greeting.display_mode }}"
+    role="region"
+    aria-label="{{ festival_greeting.headline }} — Festival Greeting"
+    data-festival-slug="{{ festival_greeting.slug }}"
+    data-dismiss-key="{{ festival_dismiss_key }}"
+    data-dismiss-url="{% url 'dismiss_festival_greeting' festival_greeting.slug %}"
+    style="--festival-accent: {{ festival_greeting.accent_color|default:'#B06A47' }};"
+>
+    <div class="vastram-festival-inner">
+        <div class="vastram-festival-top">
+            <div class="vastram-festival-brand">
+                <img
+                    src="{% static 'store/images/logocopy.png' %}"
+                    alt="Vastram Studios"
+                    class="vastram-festival-logo"
+                >
+                <span class="vastram-festival-kicker">{{ festival_greeting.kicker }}</span>
+            </div>
+
+            <form
+                method="post"
+                action="{% url 'dismiss_festival_greeting' festival_greeting.slug %}"
+                class="vastram-festival-dismiss-form"
+                id="vastramFestivalDismissForm"
+            >
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button
+                    type="submit"
+                    class="vastram-festival-close"
+                    aria-label="Close festival greeting"
+                    title="Close greeting"
+                >
+                    <span aria-hidden="true">×</span>
+                </button>
+            </form>
+        </div>
+
+        <div class="vastram-festival-body">
+            {% if festival_greeting.gif_url %}
+            <div class="vastram-festival-media">
+                <img
+                    src="{{ festival_greeting.gif_url }}"
+                    alt="{{ festival_greeting.headline }} animated festive greeting"
+                    class="vastram-festival-gif"
+                    id="vastramFestivalGifImg"
+                    loading="lazy"
+                >
+                <canvas
+                    id="vastramFestivalStaticCanvas"
+                    class="vastram-festival-static-canvas"
+                    aria-hidden="true"
+                    style="display:none;"
+                ></canvas>
+            </div>
+            {% endif %}
+
+            <div class="vastram-festival-copy">
+                <h3 class="vastram-festival-headline">{{ festival_greeting.headline }}</h3>
+                <p class="vastram-festival-message">{{ festival_greeting.message }}</p>
+
+                {% if festival_greeting.cta_text and festival_greeting.cta_url %}
+                <div class="vastram-festival-actions">
+                    <a
+                        href="{{ festival_greeting.cta_url }}"
+                        class="vastram-festival-cta"
+                    >
+                        <span>{{ festival_greeting.cta_text }}</span>
+                        <span aria-hidden="true">→</span>
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</aside>
+
+<style>
+.vastram-festival-greeting {
+    --festival-accent: #B06A47;
+    font-family: inherit;
+    color: #2E1A11;
+    box-sizing: border-box;
+}
+
+.vastram-festival-greeting *,
+.vastram-festival-greeting *::before,
+.vastram-festival-greeting *::after {
+    box-sizing: border-box;
+}
+
+/* Mode 1: Subtle Luxury Corner Card (non-blocking) */
+.vastram-festival-mode-popup {
+    position: fixed;
+    bottom: 24px;
+    left: 24px;
+    width: 348px;
+    max-width: calc(100vw - 32px);
+    background: #FFFDF9;
+    border: 1px solid #DFCBB6;
+    border-top: 3px solid var(--festival-accent);
+    box-shadow: 0 18px 46px rgba(24, 19, 15, 0.22);
+    z-index: 9998;
+    animation: vastramFestivalSlideIn 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Mode 2: Subtle Top Festive Shopping Banner */
+.vastram-festival-mode-banner {
+    width: 100%;
+    background: linear-gradient(90deg, #FBF5EE 0%, #FFFDF9 50%, #f5ede1 100%);
+    border-bottom: 1px solid #DFCBB6;
+    border-top: 2px solid var(--festival-accent);
+    padding: 10px 5%;
+}
+
+.vastram-festival-mode-banner .vastram-festival-inner {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 4px 0;
+}
+
+.vastram-festival-mode-banner .vastram-festival-body {
+    flex-direction: row;
+    align-items: center;
+    gap: 18px;
+}
+
+.vastram-festival-mode-banner .vastram-festival-media {
+    width: 112px;
+    height: 74px;
+    flex-shrink: 0;
+}
+
+.vastram-festival-mode-banner .vastram-festival-copy {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 20px;
+    flex: 1;
+}
+
+.vastram-festival-mode-banner .vastram-festival-headline {
+    font-size: 20px;
+    margin-bottom: 2px;
+}
+
+.vastram-festival-mode-banner .vastram-festival-message {
+    margin: 0;
+    max-width: 620px;
+}
+
+.vastram-festival-inner {
+    padding: 14px 16px 16px;
+}
+
+.vastram-festival-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #ece2d4;
+}
+
+.vastram-festival-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.vastram-festival-logo {
+    height: 18px;
+    width: auto;
+    object-fit: contain;
+    display: block;
+}
+
+.vastram-festival-kicker {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    color: var(--festival-accent);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.vastram-festival-dismiss-form {
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.vastram-festival-close {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 1px solid transparent;
+    color: #6f6257;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.vastram-festival-close:hover {
+    background: #f2e9dc;
+    color: #2E1A11;
+    border-color: #DFCBB6;
+}
+
+.vastram-festival-close:focus-visible,
+.vastram-festival-cta:focus-visible {
+    outline: 2px solid #2E1A11;
+    outline-offset: 2px;
+}
+
+.vastram-festival-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.vastram-festival-media {
+    width: 100%;
+    height: 148px;
+    overflow: hidden;
+    background: #1f1a17;
+    border: 1px solid #DFCBB6;
+    border-radius: 2px;
+    position: relative;
+}
+
+.vastram-festival-gif,
+.vastram-festival-static-canvas {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.vastram-festival-headline {
+    font-family: 'Cormorant Garamond', Georgia, "Times New Roman", serif;
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 1.15;
+    color: #2E1A11;
+    margin: 0 0 6px;
+}
+
+.vastram-festival-message {
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: #5c5046;
+    margin: 0 0 12px;
+}
+
+.vastram-festival-actions {
+    display: flex;
+    align-items: center;
+}
+
+.vastram-festival-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    background: #2E1A11;
+    color: #FFFDF9;
+    border: 1px solid #2E1A11;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background 0.22s ease, border-color 0.22s ease;
+}
+
+.vastram-festival-cta:hover {
+    background: var(--festival-accent);
+    border-color: var(--festival-accent);
+    color: #FFFDF9;
+}
+
+@keyframes vastramFestivalSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Tablet breakpoint */
+@media (max-width: 900px) {
+    .vastram-festival-mode-popup {
+        width: 310px;
+        bottom: 20px;
+        left: 16px;
+    }
+
+    .vastram-festival-mode-banner .vastram-festival-body {
+        flex-wrap: wrap;
+    }
+}
+
+/* Mobile breakpoint: clean compact card above bottom-right floating voice/AI buttons */
+@media (max-width: 640px) {
+    .vastram-festival-mode-popup {
+        bottom: 84px;
+        left: 12px;
+        right: 12px;
+        width: auto;
+        max-width: none;
+    }
+
+    .vastram-festival-mode-popup .vastram-festival-inner {
+        padding: 12px 14px;
+    }
+
+    .vastram-festival-mode-popup .vastram-festival-body {
+        flex-direction: row;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .vastram-festival-mode-popup .vastram-festival-media {
+        width: 96px;
+        height: 96px;
+        flex-shrink: 0;
+    }
+
+    .vastram-festival-mode-popup .vastram-festival-headline {
+        font-size: 19px;
+        margin-bottom: 4px;
+    }
+
+    .vastram-festival-mode-popup .vastram-festival-message {
+        font-size: 11.5px;
+        margin-bottom: 8px;
+    }
+
+    .vastram-festival-mode-banner .vastram-festival-media {
+        width: 80px;
+        height: 56px;
+    }
+}
+
+/* Reduced motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+    .vastram-festival-mode-popup {
+        animation: none !important;
+    }
+    .vastram-festival-close,
+    .vastram-festival-cta {
+        transition: none !important;
+    }
+}
+</style>
+
+<script>
+(function() {
+    var box = document.getElementById("vastramFestivalGreeting");
+    if (!box) return;
+
+    var dismissKey = box.dataset.dismissKey || box.dataset.festivalSlug || "";
+    var storageKey = "vastram_dismissed_festivals";
+
+    function readLocalDismissed() {
+        try {
+            var raw = window.localStorage.getItem(storageKey);
+            return raw ? JSON.parse(raw) : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function writeLocalDismissed(key) {
+        if (!key) return;
+        try {
+            var list = readLocalDismissed();
+            if (!Array.isArray(list)) list = [];
+            if (list.indexOf(key) === -1) {
+                list.push(key);
+            }
+            window.localStorage.setItem(storageKey, JSON.stringify(list.slice(-30)));
+        } catch (e) {}
+    }
+
+    // Prevent flash if already dismissed in localStorage (e.g. bfcache)
+    if (dismissKey && readLocalDismissed().indexOf(dismissKey) !== -1) {
+        box.style.display = "none";
+        return;
+    }
+
+    // Respect prefers-reduced-motion by freezing animated GIF onto a static canvas frame
+    var motionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+    function applyReducedMotionPreference() {
+        var img = document.getElementById("vastramFestivalGifImg");
+        var canvas = document.getElementById("vastramFestivalStaticCanvas");
+        if (!img || !canvas || !motionQuery) return;
+        if (motionQuery.matches) {
+            var freezeFrame = function() {
+                try {
+                    canvas.width = img.naturalWidth || 260;
+                    canvas.height = img.naturalHeight || 170;
+                    var ctx = canvas.getContext("2d");
+                    if (ctx) {
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        img.style.display = "none";
+                        canvas.style.display = "block";
+                    }
+                } catch (e) {}
+            };
+            if (img.complete && img.naturalWidth > 0) {
+                freezeFrame();
+            } else {
+                img.addEventListener("load", freezeFrame, { once: true });
+            }
+        } else {
+            img.style.display = "block";
+            canvas.style.display = "none";
+        }
+    }
+    applyReducedMotionPreference();
+    if (motionQuery && motionQuery.addEventListener) {
+        motionQuery.addEventListener("change", applyReducedMotionPreference);
+    }
+
+    function performDismiss() {
+        writeLocalDismissed(dismissKey);
+        box.style.display = "none";
+
+        var form = document.getElementById("vastramFestivalDismissForm");
+        var dismissUrl = box.dataset.dismissUrl;
+        if (!dismissUrl) return;
+
+        var csrfInput = form ? form.querySelector("[name=csrfmiddlewaretoken]") : null;
+        var csrfToken = csrfInput ? csrfInput.value : "";
+
+        fetch(dismissUrl, {
+            method: "POST",
+            headers: {
+                "X-Requested-With": "XMLHttpRequest",
+                "X-CSRFToken": csrfToken
+            },
+            credentials: "same-origin"
+        }).catch(function() {});
+    }
+
+    var form = document.getElementById("vastramFestivalDismissForm");
+    if (form) {
+        form.addEventListener("submit", function(e) {
+            e.preventDefault();
+            performDismiss();
+        });
+    }
+
+    document.addEventListener("keydown", function(e) {
+        if (e.key === "Escape" && box.style.display !== "none") {
+            performDismiss();
+        }
+    });
+})();
+</script>
+{% endif %}
