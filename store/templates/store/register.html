@@ -248,6 +248,7 @@
             </svg>
         </div>
         <h3 id="whatsapp-modal-title">Sign in with WhatsApp</h3>
+        {% if whatsapp_signin_enabled %}
         <p id="whatsapp-modal-desc">Enter your WhatsApp mobile number to receive a secure instant verification code.</p>
 
         <div id="whatsapp-modal-error" class="auth-modal-error"></div>
@@ -291,6 +292,18 @@
         <div id="wa-demo-banner" class="auth-demo-banner">
             💬 Seamless WhatsApp sign in with instant OTP verification.
         </div>
+        {% else %}
+        <p>WhatsApp OTP sign-up is currently unavailable on this server because no WhatsApp messaging provider is configured.</p>
+
+        <button type="button" class="auth-modal-btn" onclick="closeWhatsAppModal()" style="background:#2E1A11; color:#FFFDF9; border:1px solid #2E1A11; margin-bottom:10px;">
+            <span>Continue with Email &amp; Password</span>
+            <span aria-hidden="true">→</span>
+        </button>
+
+        <div class="auth-demo-banner">
+            💬 Please create your account using Email &amp; Password{% if google_signin_enabled %} or Google Sign-Up{% endif %}.
+        </div>
+        {% endif %}
     </div>
 </div>
 

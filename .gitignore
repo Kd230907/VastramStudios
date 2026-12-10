@@ -6,7 +6,13 @@ venv/
 __pycache__/
 *.py[cod]
 db.sqlite3
+*.sqlite3
 *.dump
+*.sql
+*.sql.gz
 *.bak
+datadump*.json
+db_backup*
 staticfiles/
+media/
 .DS_Store

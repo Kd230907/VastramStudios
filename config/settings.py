@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlparse
 
 
 # ============================================================
@@ -29,8 +30,9 @@ if _ENV_FILE.is_file():
 from django.core.exceptions import ImproperlyConfigured
 
 # 1. DEBUG Setting
-# Default to True for local development; in production set DJANGO_DEBUG=False
-DEBUG = os.environ.get("DJANGO_DEBUG", "True").lower() in ("true", "1", "yes")
+# Default to True locally; default to False on Render or when DJANGO_DEBUG=False
+_DEFAULT_DEBUG = "False" if os.environ.get("RENDER") else "True"
+DEBUG = os.environ.get("DJANGO_DEBUG", _DEFAULT_DEBUG).lower() in ("true", "1", "yes")
 
 # 2. SECRET_KEY Setting
 # In production, DJANGO_SECRET_KEY must be provided via environment variables.
@@ -54,6 +56,10 @@ elif DEBUG:
 else:
     ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
 
+_RENDER_HOST = os.environ.get("RENDER_EXTERNAL_HOSTNAME", "").strip()
+if _RENDER_HOST and _RENDER_HOST not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(_RENDER_HOST)
+
 # 4. CSRF_TRUSTED_ORIGINS Setting
 _ENV_CSRF_ORIGINS = os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS")
 if _ENV_CSRF_ORIGINS:
@@ -65,6 +71,11 @@ elif DEBUG:
     ]
 else:
     CSRF_TRUSTED_ORIGINS = []
+
+if _RENDER_HOST:
+    _render_origin = f"https://{_RENDER_HOST}"
+    if _render_origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(_render_origin)
 
 # 5. Cookie & Session Security Settings
 SESSION_COOKIE_HTTPONLY = True
@@ -80,6 +91,7 @@ if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_SSL_REDIRECT = os.environ.get("DJANGO_SECURE_SSL_REDIRECT", "True").lower() in ("true", "1", "yes")
+    SECURE_REDIRECT_EXEMPT = [r"^api/health/$"]
     SECURE_HSTS_SECONDS = int(os.environ.get("DJANGO_HSTS_SECONDS", "31536000"))  # 1 year
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True
@@ -120,6 +132,8 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
 
     "django.middleware.security.SecurityMiddleware",
+
+    "whitenoise.middleware.WhiteNoiseMiddleware",
 
     "django.contrib.sessions.middleware.SessionMiddleware",
 
@@ -194,15 +208,39 @@ WSGI_APPLICATION = "config.wsgi.application"
 # Secure Admin-Only Database (PostgreSQL 18 & pgAdmin 4)
 # ============================================================
 
-import os
-
 USE_SQLITE = os.environ.get("USE_SQLITE", "0") == "1"
+_DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
 
 if USE_SQLITE:
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
             "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
+elif _DATABASE_URL:
+    _parsed_db = urlparse(_DATABASE_URL)
+    _db_query = parse_qs(_parsed_db.query)
+    _db_options = {}
+    if "sslmode" in _db_query and _db_query["sslmode"]:
+        _db_options["sslmode"] = _db_query["sslmode"][0]
+    elif (
+        os.environ.get("DB_SSL_REQUIRE", "True").lower() in ("true", "1", "yes")
+        and _parsed_db.hostname not in ("127.0.0.1", "localhost", None)
+    ):
+        _db_options["sslmode"] = "require"
+
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": unquote(_parsed_db.path.lstrip("/")),
+            "USER": unquote(_parsed_db.username or ""),
+            "PASSWORD": unquote(_parsed_db.password or ""),
+            "HOST": _parsed_db.hostname or "",
+            "PORT": str(_parsed_db.port or "5432"),
+            "CONN_MAX_AGE": int(os.environ.get("DB_CONN_MAX_AGE", "60")),
+            "CONN_HEALTH_CHECKS": True,
+            **({"OPTIONS": _db_options} if _db_options else {}),
         }
     }
 else:
@@ -280,7 +318,17 @@ USE_TZ = True
 # STATIC & MEDIA FILES
 # ============================================================
 
-STATIC_URL = "static/"
+STATIC_URL = "/static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
@@ -302,6 +350,41 @@ LOGOUT_REDIRECT_URL = "/"
 GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "")
 
 # WhatsApp OTP Authentication Settings
+# No live WhatsApp messaging API provider is integrated; enabled only in local DEBUG + WHATSAPP_DEMO_MODE
 WHATSAPP_DEMO_MODE = os.environ.get("WHATSAPP_DEMO_MODE", "0") == "1"
+WHATSAPP_AUTH_ENABLED = DEBUG and WHATSAPP_DEMO_MODE
+
+
+# ============================================================
+# LOGGING
+# ============================================================
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "verbose": {
+            "format": "[{levelname}] {asctime} {name}: {message}",
+            "style": "{",
+        },
+    },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "verbose",
+        },
+    },
+    "root": {
+        "handlers": ["console"],
+        "level": os.environ.get("DJANGO_LOG_LEVEL", "INFO"),
+    },
+    "loggers": {
+        "django.request": {
+            "handlers": ["console"],
+            "level": "ERROR",
+            "propagate": False,
+        },
+    },
+}
 
 

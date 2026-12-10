@@ -1411,10 +1411,12 @@ def register(request):
 def _auth_page_context(next_url=""):
     """Provide safe auth UI configuration flags without exposing secrets."""
     google_client_id = (getattr(settings, "GOOGLE_CLIENT_ID", "") or "").strip()
+    whatsapp_enabled = bool(getattr(settings, "WHATSAPP_AUTH_ENABLED", False))
     return {
         "next": next_url,
         "google_client_id": google_client_id,
         "google_signin_enabled": bool(google_client_id),
+        "whatsapp_signin_enabled": whatsapp_enabled,
     }
 
 
@@ -1805,6 +1807,12 @@ def whatsapp_login(request):
         return redirect("account")
 
     if request.method == "POST":
+        if not getattr(settings, "WHATSAPP_AUTH_ENABLED", False):
+            return JsonResponse({
+                "status": "error",
+                "message": "WhatsApp OTP sign-in is currently unavailable on this server because no messaging provider is configured. Please sign in with your email and password.",
+            }, status=503)
+
         action = request.POST.get("action", "send_otp")
         phone_input = request.POST.get("phone", "").strip()
 

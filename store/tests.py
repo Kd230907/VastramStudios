@@ -1142,36 +1142,36 @@ class VastramGoogleLoginSecurityTests(TestCase):
             self.assertContains(res, "https://accounts.google.com/gsi/client")
 
 
+@override_settings(WHATSAPP_AUTH_ENABLED=True)
 class VastramWhatsAppOTPSecurityTests(TestCase):
     def setUp(self):
         self.whatsapp_url = reverse("whatsapp_login")
         self.test_phone = "9876543210"
         self.normalized_phone = "919876543210"
 
-    @override_settings(WHATSAPP_DEMO_MODE=False)
-    def test_send_otp_success_in_production_mode(self):
-        """In production mode, OTP is never leaked in the JSON response or session body."""
+    @override_settings(DEBUG=False, WHATSAPP_DEMO_MODE=False, WHATSAPP_AUTH_ENABLED=False)
+    def test_send_otp_unavailable_in_production_mode(self):
+        """When no WhatsApp provider is configured in production, send_otp returns 503 and never claims an OTP was sent."""
         res = self.client.post(
             self.whatsapp_url,
             {"action": "send_otp", "phone": self.test_phone},
             HTTP_HOST="localhost",
         )
-        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.status_code, 503)
         data = res.json()
-        self.assertEqual(data["status"], "success")
-        self.assertEqual(data["phone"], self.normalized_phone)
+        self.assertEqual(data["status"], "error")
+        self.assertIn("unavailable", data["message"].lower())
         self.assertNotIn("demo_otp", data)
-        self.assertNotIn("[Demo Mode:", data["message"])
+        self.assertNotIn("whatsapp_auth", self.client.session)
 
-        # Check session contains hash, not plain OTP
-        session_auth = self.client.session.get("whatsapp_auth", {})
-        self.assertIn("otp_hash", session_auth)
-        self.assertNotIn("otp", session_auth)
-        self.assertEqual(session_auth["phone"], self.normalized_phone)
-        self.assertEqual(session_auth["failed_attempts"], 0)
-        self.assertGreater(session_auth["expires_at"], time.time())
+        for route_name in ("login", "register"):
+            page = self.client.get(reverse(route_name), HTTP_HOST="localhost")
+            self.assertEqual(page.status_code, 200)
+            self.assertFalse(page.context["whatsapp_signin_enabled"])
+            self.assertContains(page, "unavailable")
+            self.assertNotContains(page, 'id="wa-send-btn"')
 
-    @override_settings(DEBUG=True, WHATSAPP_DEMO_MODE=True)
+    @override_settings(DEBUG=True, WHATSAPP_DEMO_MODE=True, WHATSAPP_AUTH_ENABLED=True)
     def test_send_otp_demo_mode_when_explicitly_configured(self):
         """When DEBUG and WHATSAPP_DEMO_MODE are explicitly enabled, demo_otp is provided."""
         res = self.client.post(
@@ -2555,6 +2555,49 @@ class VastramStage2DSocialSharingTests(TestCase):
         self.assertNotIn("/cart/", share_payload)
         self.assertNotIn("/checkout/", share_payload)
         self.assertNotIn("/account/", share_payload)
+
+
+class VastramRenderDeploymentReadinessTests(TestCase):
+    def test_whitenoise_and_static_storage_configured(self):
+        """WhiteNoise middleware, STATIC_ROOT, and manifest static storage must be configured."""
+        middleware = settings.MIDDLEWARE
+        sec_idx = middleware.index("django.middleware.security.SecurityMiddleware")
+        wn_idx = middleware.index("whitenoise.middleware.WhiteNoiseMiddleware")
+        self.assertEqual(wn_idx, sec_idx + 1)
+        self.assertTrue(settings.STATIC_ROOT)
+        self.assertEqual(
+            settings.STORAGES["staticfiles"]["BACKEND"],
+            "whitenoise.storage.CompressedManifestStaticFilesStorage",
+        )
+
+    @override_settings(
+        DEBUG=False,
+        SECURE_SSL_REDIRECT=True,
+        SECURE_REDIRECT_EXEMPT=[r"^api/health/$"],
+        ALLOWED_HOSTS=["localhost", "testserver"],
+    )
+    def test_health_check_exempt_from_ssl_redirect(self):
+        """Render /api/health/ probe must return HTTP 200 without HTTPS redirect."""
+        res = self.client.get(reverse("api_health"), HTTP_HOST="localhost")
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.json()["status"], "ok")
+
+    def test_base_logo_uses_forward_slashes_and_festival_gifs_exist(self):
+        """Active templates use Linux-safe forward slashes and all 13 built-in festival GIFs exist."""
+        from pathlib import Path
+        from store.festivals import DEFAULT_FESTIVALS
+
+        res = self.client.get(reverse("home"), HTTP_HOST="localhost")
+        self.assertEqual(res.status_code, 200)
+        self.assertNotContains(res, "store\\images\\logocopy.png")
+        self.assertContains(res, "store/images/logocopy.png")
+
+        static_root = Path(settings.BASE_DIR) / "store" / "static"
+        self.assertEqual(len(DEFAULT_FESTIVALS), 13)
+        for item in DEFAULT_FESTIVALS:
+            gif_path = static_root / item["default_gif_path"]
+            self.assertTrue(gif_path.is_file(), f"Missing built-in GIF: {gif_path}")
+
 
 
 
